@@ -17,6 +17,7 @@ After Results, a new Lobby starts.
 
 - A Join Command received during Countdown, Race or Results becomes a **Pending Join**. It is moved into the next Lobby, and an on-screen note confirms it to the viewer.
 - When there are too few **Players**, **House Marbles** fill the field. They are always clearly labeled as not being real viewers.
+- **Empty Lobby:** if the Lobby timer runs out with no Players, the Lobby starts over. A race never runs with House Marbles only.
 - All phase lengths are configurable.
 
 ## 2. Join Command matching
@@ -32,7 +33,8 @@ A chat message counts as the **Join Command** when, after normalizing, the whole
 | `katıl`, `Katıl`, `KATIL`, `katil`, `!katıl`, `  katıl  ` | Yes |
 | `katıl hadi`, `katil kim?`, `katıll` | No |
 
-- A viewer who has already joined the current race and sends the Join Command again is ignored silently: one viewer gets one marble per race.
+- During the Lobby, a viewer who already has a seat or a Pending Join and sends the Join Command again is ignored silently: one viewer gets one marble per race.
+- Outside the Lobby, a Join Command always means the *next* race. This includes Players in the race being run: they become Pending Joins, unless they already are one. Seats never carry over to the next race automatically.
 - The help text on screen during the Lobby reads: "Type **katıl** to join."
 
 ## 3. Field size and overflow

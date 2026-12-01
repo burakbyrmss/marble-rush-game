@@ -70,6 +70,7 @@ def build_order(asmdefs):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--unity", default=f"C:/Program Files/Unity/Hub/Editor/{unity_version()}/Editor")
+    parser.add_argument("--out", help="Keep the compiled DLLs in this folder instead of a temporary one.")
     args = parser.parse_args()
 
     data = os.path.join(args.unity, "Data")
@@ -86,7 +87,8 @@ def main():
                          "net472", "unity-custom", "nunit.framework.dll")
 
     asmdefs = load_asmdefs()
-    out_dir = tempfile.mkdtemp(prefix="marble-rush-compile-")
+    out_dir = os.path.abspath(args.out) if args.out else tempfile.mkdtemp(prefix="marble-rush-compile-")
+    os.makedirs(out_dir, exist_ok=True)
     built = {}
     failed = False
 

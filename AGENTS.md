@@ -16,7 +16,7 @@ When a decision changes or a new term settles, update `docs/requirements.md` or 
 - The MVP runs fully offline from any backend. ASP.NET Core, PostgreSQL and React will come later in separate repos, so keep game logic reachable from a single seam that a backend client can plug into later.
 - Every marble has identical physics. Gifts are cosmetic only, and gift-based participation is off by default.
 - Results are symbolic: no monetary prizes and no pay-to-win.
-- On-screen text is Turkish and always comes from the string table (§12a). Code, logs, docs and commits are in English.
+- On-screen text is Turkish and always comes from the string table (§12a). Code, logs, docs and commits are in English. Developer-only overlays (debug panel, Simulator help) are English and exempt.
 - Turkish text must render correctly (ç ğ ı İ ö ş ü). Compare Turkish strings culture-aware, never with the invariant culture's `ToLower()`.
 
 ## Working with the developer
