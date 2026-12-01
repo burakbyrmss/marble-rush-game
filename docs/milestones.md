@@ -57,7 +57,7 @@ Every milestone ends with a code review and a Play-mode check, following the ver
 
 ## M6: TikFinity + release
 - The TikFinity Event Source with reconnect (§8). This needs the WebSocket details captured from TikFinity first.
-- A Windows build.
+- A Windows build, with `GameSettings` restored to the spec defaults (§1, §3). Development uses shorter phases.
 - A streamer setup guide: window capture, application audio capture, TikFinity.
 
 **Verify:** a real `katıl` sent from a phone on a test stream puts a marble in the race, and pulling the TikFinity connection shows the disconnected status, then recovers.
