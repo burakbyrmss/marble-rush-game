@@ -64,6 +64,10 @@ _Avoid_: Ranking, hall of fame, high scores
 The chat message a viewer sends to take part in the next race: `katıl`.
 _Avoid_: Signup, register
 
+**Viewer**:
+A person watching the TikTok LIVE stream. A Viewer becomes a Player by joining a race.
+_Avoid_: User, follower, audience member
+
 **Player**:
 A TikTok viewer who has joined a race and is represented by one marble.
 _Avoid_: User, participant, racer

@@ -21,7 +21,9 @@ Every milestone ends with a code review and a Play-mode check, following the ver
 - Live Events and the Simulator (§8).
 - A plain debug panel showing phase, timer and roster.
 
-**Verify:** Simulator hotkeys add joiners, phases loop on their own, and overflow and late joins carry into the next Lobby. EditMode tests cover §1–§3.
+- A GameSettings asset (Assets > Create > Marble Rush > Game Settings) assigned to the Bootstrap.
+
+**Verify:** Simulator hotkeys add joiners, phases loop on their own, and overflow and late joins carry into the next Lobby. An empty Lobby starts over. EditMode tests cover §1–§3 and the 200-join burst acceptance criterion.
 
 ## M2: Track + marble physics
 - One Track (§5).

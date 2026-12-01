@@ -1,7 +1,11 @@
 {
     "name": "Game.Integrations",
     "rootNamespace": "MarbleRush.Integrations",
-    "references": ["Game.Core", "Game.Shared"],
+    "references": [
+        "Game.Core",
+        "Game.Shared",
+        "Unity.InputSystem"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
