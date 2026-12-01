@@ -7,7 +7,8 @@ compiler bundled with Unity, and enforces the asmdef references exactly as decla
 
 Package assemblies (TextMeshPro, uGUI, test runner) are taken from Library/ScriptAssemblies,
 so open the project in Unity at least once first. This does not replace the Editor compile:
-it ignores define constraints, version defines and platform-specific code.
+it ignores define constraints, version defines and platform-specific code. Like Unity, it
+suppresses CS0649 ([SerializeField] fields that look unassigned).
 
 Usage: python tools/compile-check.py [--unity "C:/Program Files/Unity/Hub/Editor/<version>/Editor"]
 """
@@ -117,7 +118,7 @@ def main():
 
         output = os.path.join(out_dir, name + ".dll")
         rsp = os.path.join(out_dir, name + ".rsp")
-        lines = ["-nologo", "-nostdlib", "-t:library", "-langversion:9", "-warn:4", f'-out:"{output}"']
+        lines = ["-nologo", "-nostdlib", "-t:library", "-langversion:9", "-warn:4", "-nowarn:0649", f'-out:"{output}"']
         lines += [f'-r:"{r}"' for r in refs] + [f'"{s}"' for s in sources]
         with open(rsp, "w", encoding="utf-8") as f:
             f.write("\n".join(lines))

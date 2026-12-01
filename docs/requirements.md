@@ -62,6 +62,7 @@ A chat message counts as the **Join Command** when, after normalizing, the whole
 
 - **Layout:** one full-height vertical **Track** that fits the whole 9:16 frame. Marbles descend through ramps, pegs and a few moving obstacles (e.g. spinners) into a finish funnel.
 - **Camera:** fixed. It never moves, so every Player can always see their own marble.
+- **2.5D board:** the Track is a vertical board with real 3D physics and lit 3D marbles, but every marble's depth (Z) is locked to the board plane. Marbles cannot drift toward or away from the camera, hide behind each other, or fall off the front. The camera is orthographic and shows the whole 9 × 16-unit board.
 - **MVP:** one hand-built Track. Track rotation is a later milestone.
 - **Target race length:** 30–60 s. The 90 s time limit from §1 is a safety net.
 
@@ -202,7 +203,7 @@ Assets/
 | `Game.Integrations` | `Integrations/` | Core, Shared |
 | `Game.Presentation` | `Presentation/` | Features, Core, Shared |
 | `Game.Bootstrap` | `Core/Bootstrap/` | everything: the Composition Root only |
-| `Game.Editor` | `Editor/` | Bootstrap, Presentation, Shared. Editor only |
+| `Game.Editor` | `Editor/` | Bootstrap, Presentation, Features, Shared. Editor only |
 | `Game.Tests.EditMode` / `.PlayMode` | `Tests/` | whatever they test |
 
 Dependencies point one way. Features never reference Presentation or Integrations. Cross-feature references inside `Game.Features` are a review concern, not compile-enforced. A feature can be split into its own assembly later if it grows.

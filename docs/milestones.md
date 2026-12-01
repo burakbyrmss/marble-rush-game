@@ -31,7 +31,10 @@ Every milestone ends with a code review and a Play-mode check, following the ver
 - Finish Line and ranking.
 - Nudges, out-of-bounds respawn, and DNF ranked by Progress (§7).
 
-**Verify:** 30 marbles race to the finish, stuck marbles get freed, and no race freezes past its time limit.
+- Marbles are pooled: created once at startup and reused every race.
+- Editor menu **Marble Rush > Build Track** generates the Track, marble prefab and materials, and wires the Bootstrap.
+
+**Verify:** 30 marbles race to the finish, stuck marbles get freed, and no race freezes past its time limit. The fairness tests (identical physics on every pooled marble) pass in the Test Runner.
 
 ## M3: Stream presentation
 - Name Labels (§4), Player Colors, grey House Marbles and the join pulse (§5).
