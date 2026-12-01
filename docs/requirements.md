@@ -34,3 +34,171 @@ A chat message counts as the **Join Command** when, after normalizing, the whole
 
 - A viewer who has already joined the current race and sends the Join Command again is ignored silently: one viewer gets one marble per race.
 - The help text on screen during the Lobby reads: "Type **katıl** to join."
+
+## 3. Field size and overflow
+
+- **Player cap:** 30 Players per race (configurable). Seats go first come, first served.
+- **Overflow:** a Join Command that arrives after the cap is reached becomes a **Pending Join**. Pending Joins enter the next Lobby first, in the order they arrived, so no viewer is turned away twice.
+- The Lobby always runs its full length, even when it is full.
+- **Minimum field:** when fewer than 8 Players have joined (configurable), **House Marbles** fill the field up to 8.
+- Open question for runtime testing: confirm that 30 stays readable and physically stable on the first track.
+
+## 4. Player identity and name labels
+
+- **Identity:** a viewer is identified by their TikTok `userId`. This key enforces one marble per viewer per race and orders Pending Joins.
+- **Name label:** the text shown above a marble.
+  1. Start from the viewer's `nickname`.
+  2. Remove characters the font cannot draw, including color emoji.
+  3. Collapse whitespace, and cut to 14 characters with a trailing `…`.
+  4. If nothing is left, use `@username` instead.
+- The font must cover all Turkish characters: ç ğ ı İ ö ş ü, plus their capitals.
+- Color emoji in labels are out of MVP scope.
+- Two marbles may show the same label. This is acceptable because results are symbolic.
+- **No in-game name moderation.** Name Labels show the viewer's TikTok name as described above, relying on TikTok's own name policies. The game has no blocklist, masking or ban list. This is an accepted risk.
+
+## 5. Track and camera
+
+- **Layout:** one full-height vertical **Track** that fits the whole 9:16 frame. Marbles descend through ramps, pegs and a few moving obstacles (e.g. spinners) into a finish funnel.
+- **Camera:** fixed. It never moves, so every Player can always see their own marble.
+- **MVP:** one hand-built Track. Track rotation is a later milestone.
+- **Target race length:** 30–60 s. The 90 s time limit from §1 is a safety net.
+
+### Marble appearance
+
+- **Player Color:** each Player's marble gets one of about 16 bright, high-contrast colors. The Name Label is tinted to match.
+  - The color comes from a hash of the viewer's `userId`, so a regular viewer keeps the same color across races and streams.
+  - If two Players in one race would share a color, the later one moves to the next free color. When the palette runs out, colors repeat.
+- **House Marbles:** matte grey, a color reserved for them, and labeled `EV 1`, `EV 2`, …
+- **Join pulse:** a newly seated marble pulses briefly at its Start Slot, so the viewer can spot it.
+- All marbles share one material with a per-marble color override.
+- Patterned skins come after the MVP.
+
+## 6. Fairness and race variety
+
+- Every marble has identical physical properties: mass, radius, friction, bounciness and drag. No gift or command can change them.
+- **Start slots** are assigned by a random shuffle each race, never by join order.
+- Each marble gets a tiny random position offset and a tiny random initial spin at the start.
+- Moving obstacles start each race at a random phase.
+- Races are not replayable, and exact reproducibility is not a goal.
+- **After the MVP:** an editor tool that simulates hundreds of races with House Marbles only, to check that no Start Slot wins much more often than the others.
+
+## 7. Stuck, lost and unfinished marbles
+
+- **Stuck:** if a marble moves less than a small threshold distance for 3 s, it gets a small random **Nudge**. After 3 Nudges in one race, no more are given, and the marble stays where it is.
+- **Out of bounds:** a marble that leaves the Track hits an invisible boundary volume and respawns at the top. Marbles use continuous collision detection so they rarely pass through walls.
+- **Time limit:** marbles still racing when the time limit runs out are **DNF**. In Results they are placed after every finisher, ordered by **Progress**, the furthest point down the Track each one reached.
+- All thresholds are configurable.
+
+## 8. Live event intake
+
+- Game logic reacts only to the game's own **Live Events** (`ChatReceived`, `GiftReceived`, …). It never reads TikFinity's message format directly.
+- An **Event Source** produces Live Events. The active source is chosen in a settings asset.
+  - **Simulator** (built first, in milestone 1): a development panel or hotkeys that generate fake joins and gifts. It includes load bursts, e.g. 100 joins in one second.
+  - **TikFinity source** (a later milestone): connects to TikFinity's local WebSocket on the same PC and translates its messages into Live Events.
+- **Disconnects:** the TikFinity source reconnects automatically (every 5 s by default), and the Race Cycle keeps running. A "LIVE disconnected" indicator is shown to the streamer only, never in the stream layout.
+- **Open item:** TikFinity's WebSocket URL, port and message format are not published. Before the TikFinity milestone, the developer captures them from the running desktop app, along with sample messages.
+
+## 9. Gifts (cosmetic only)
+
+Gifts never change physics, Start Slots or results.
+
+- **Gift streaks:** a repeated-gift streak counts as one gift. Its value is the total coins across the streak.
+- **Gift Tier**, set by that total:
+
+| Tier | Coins | Sender is a Player in the current race | Sender is not racing |
+|---|---|---|---|
+| Small | 1–9 | Sparkle burst on their marble (2 s) | Small thank-you banner |
+| Medium | 10–99 | Colored trail for the rest of the race | Banner + confetti |
+| Large | 100+ | Aura + trail + short spotlight callout | Full-screen celebration (3 s) |
+
+- **Duration:** effects last until the end of the current race. A Player who gifts during the Lobby shows the effect at the start line, and it lasts through that race. Nothing carries over between races.
+- **Banner queue:** at most a few banners show at once. Any extra are merged into a "+N more gifts" banner.
+- Tier limits and effects live in a settings asset (ScriptableObject).
+- Gift-specific effects (e.g. a unique effect per gift) come after the MVP.
+
+## 10. Gift Join (off by default)
+
+- **Gift Join** is a streamer setting: "Gifts also count as joins". It is **off** by default.
+- When it is on, a gift from a viewer who has not joined yet counts exactly like a Join Command. The usual rules apply: during the Lobby the viewer gets a seat, and outside the Lobby or when the race is full the gift becomes a Pending Join.
+- A Gift Join gives **no** priority, no extra marbles and no advantage over a free join.
+- Paid priority and gift-only entry are permanently out of scope. See [ADR-0001](adr/0001-no-paid-advantage.md).
+
+## 11. Results and Leaderboard
+
+**Results screen (12 s):**
+- A **Podium** for 1st–3rd with large Name Labels.
+- A compact list of places 4–10.
+- A summary line, e.g. "30 racers · 2 DNF".
+- House Marbles appear in the order but are visibly marked. If a House Marble wins, the Podium reads "House wins! 🏠".
+
+**Leaderboard:**
+- Counts **wins** and **podium finishes** per viewer, keyed by `userId`.
+- Each entry stores only `userId`, the latest Name Label, and the two counts.
+- Saved to a local JSON file, so it survives app restarts.
+- The streamer can reset it from the settings.
+- Shown during the Lobby as "🏆 Bu yayının şampiyonları" (top 5 by wins).
+- House Marbles are never recorded.
+- Reached only through a small storage interface, so the planned ASP.NET backend can replace the local file without changes to game logic.
+
+## 12. Window, capture and streamer controls
+
+- **Rendering:** the game always renders at a fixed 1080×1920 and scales to the window.
+- **Window:** resizable, with 9:16 enforced. The default size is 608×1080, which fits a 1080p monitor.
+- **Capture:** the streamer captures the window with Window Capture in OBS or TikTok LIVE Studio. The stream resolution then equals the window's size on screen.
+- **Streamer status:** shown only in the window title, which window capture does not record. Examples: `Marble Rush · LIVE ✓ · Race 14` and `Marble Rush · ⚠ TikFinity DISCONNECTED`. No streamer-only status is drawn inside the game view.
+- **Settings panel:** toggled with `F1` and drawn over the game, so it is visible on stream while open. It holds cycle lengths, Gift Join, the active Event Source and the Leaderboard reset. Changes apply from the next Lobby, and the current Race Cycle continues undisturbed. Settings are saved to a local file and survive restarts.
+- **After the MVP:** Spout output, for full-resolution capture in OBS whatever the window size.
+
+## 12a. Language
+
+- **On-screen text is Turkish.** Every visible string comes from one string table, keyed like `lobby.prompt`, and is never written literally into scripts. Adding a language later means adding one more table.
+- Code, identifiers, logs, docs and commit messages are in English. The domain terms come from GLOSSARY.md.
+- Gift names are shown as TikFinity delivers them, often in English. An optional mapping (e.g. `Rose → Gül`) comes after the MVP.
+
+## 12b. Audio
+
+- **Sound effects only.** The game ships no music, to avoid copyright muting on TikTok LIVE. A streamer who wants music adds it through TikTok's licensed library, outside the game.
+- **Sounds:**
+  - gate opening, countdown beeps, finish chime and Podium fanfare,
+  - gift chimes scaled by Gift Tier,
+  - marble collision clicks, capped to a few per frame and scaled by impact speed.
+- Every sound is CC0 or royalty-free, with its source and license recorded under `Assets/ThirdParty/`.
+- Master volume and mute are in the F1 settings.
+- The streamer captures game audio with an application-audio source. Window Capture carries no sound.
+
+## 13. Code structure
+
+```
+Assets/
+├── _Game/
+│   ├── Core/            Bootstrap (Composition Root), Configuration (ScriptableObjects), Events (Live Events, game events)
+│   ├── Features/        Racing, Marbles, Players, Tracks, Cosmetics, Leaderboard
+│   ├── Integrations/    TikFinity, Simulator   (Event Sources)
+│   ├── Presentation/    UI, Camera, Audio, VFX
+│   ├── Shared/
+│   ├── Scenes/
+│   └── Tests/           EditMode, PlayMode
+└── ThirdParty/          imported assets and plugins, never edited
+```
+
+- **Game rules are plain C#:** each feature's rules (Race Cycle, Join Command matching, seating and Pending Joins, Gift Tier, ranking, Leaderboard) live in classes that do not depend on scene objects, and EditMode tests cover them. MonoBehaviours are thin views and adapters.
+- **One Composition Root** in `Core/Bootstrap` builds the object graph and wires it together.
+- **No DI framework, and no ECS/DOTS.**
+- **Communication:** plain C# events (observer pattern).
+- **UI:** uGUI + TextMeshPro. UI Toolkit is optional, and only for the F1 settings panel.
+- **Seams for later replacement:** `ILiveEventSource` (TikFinity / Simulator) and `ILeaderboardStore` (local JSON file, later the backend API).
+- The `Integrations/Simulator` folder is named after the glossary term Simulator, not "Mock".
+
+**Assembly definitions:**
+
+| Assembly | Folder | References |
+|---|---|---|
+| `Game.Shared` | `Shared/` | none |
+| `Game.Core` | `Core/Configuration`, `Core/Events` | Shared |
+| `Game.Features` | `Features/` | Core, Shared |
+| `Game.Integrations` | `Integrations/` | Core, Shared |
+| `Game.Presentation` | `Presentation/` | Features, Core, Shared |
+| `Game.Bootstrap` | `Core/Bootstrap/` | everything: the Composition Root only |
+| `Game.Tests.EditMode` / `.PlayMode` | `Tests/` | whatever they test |
+
+Dependencies point one way. Features never reference Presentation or Integrations. Cross-feature references inside `Game.Features` are a review concern, not compile-enforced. A feature can be split into its own assembly later if it grows.
