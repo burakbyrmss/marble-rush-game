@@ -8,7 +8,10 @@ Every milestone ends with a code review and a Play-mode check, following the ver
 - A TextMeshPro font asset that covers Turkish (§4).
 - At least one EditMode test that passes.
 
-**Verify:** the app opens as a 9:16 window and shows `Katıl ğüşİöç ĞÜŞIÖÇ` correctly. Test Runner is green.
+- Editor setup menu, **Marble Rush**: *Apply Player Settings* and *Create Main Scene*.
+- `tools/compile-check.py`: compiles all assemblies from the terminal, enforcing asmdef references.
+
+**Verify:** the app opens as a 9:16 window and shows `Katıl ğüşİöç ĞÜŞIÖÇ` correctly. Resizing the window keeps the frame 9:16, with black bars around it. Test Runner is green in both EditMode and PlayMode.
 
 ## M1: Race Cycle + Simulator (no physics)
 - The Race Cycle state machine (§1).

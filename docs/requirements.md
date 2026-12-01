@@ -143,7 +143,7 @@ Gifts never change physics, Start Slots or results.
 ## 12. Window, capture and streamer controls
 
 - **Rendering:** the game always renders at a fixed 1080×1920 and scales to the window.
-- **Window:** resizable, with 9:16 enforced. The default size is 608×1080, which fits a 1080p monitor.
+- **Window:** resizable. The default size is 608×1080, which fits a 1080p monitor. The 9:16 frame is enforced inside the window: if the window has any other shape, the frame stays 9:16, centered, with black bars around it. Alt+Enter fullscreen is disabled.
 - **Capture:** the streamer captures the window with Window Capture in OBS or TikTok LIVE Studio. The stream resolution then equals the window's size on screen.
 - **Streamer status:** shown only in the window title, which window capture does not record. Examples: `Marble Rush · LIVE ✓ · Race 14` and `Marble Rush · ⚠ TikFinity DISCONNECTED`. No streamer-only status is drawn inside the game view.
 - **Settings panel:** toggled with `F1` and drawn over the game, so it is visible on stream while open. It holds cycle lengths, Gift Join, the active Event Source and the Leaderboard reset. Changes apply from the next Lobby, and the current Race Cycle continues undisturbed. Settings are saved to a local file and survive restarts.
@@ -176,6 +176,7 @@ Assets/
 │   ├── Integrations/    TikFinity, Simulator   (Event Sources)
 │   ├── Presentation/    UI, Camera, Audio, VFX
 │   ├── Shared/
+│   ├── Editor/          editor-only tooling (Marble Rush menu)
 │   ├── Scenes/
 │   └── Tests/           EditMode, PlayMode
 └── ThirdParty/          imported assets and plugins, never edited
@@ -199,6 +200,7 @@ Assets/
 | `Game.Integrations` | `Integrations/` | Core, Shared |
 | `Game.Presentation` | `Presentation/` | Features, Core, Shared |
 | `Game.Bootstrap` | `Core/Bootstrap/` | everything: the Composition Root only |
+| `Game.Editor` | `Editor/` | Bootstrap, Presentation, Shared. Editor only |
 | `Game.Tests.EditMode` / `.PlayMode` | `Tests/` | whatever they test |
 
 Dependencies point one way. Features never reference Presentation or Integrations. Cross-feature references inside `Game.Features` are a review concern, not compile-enforced. A feature can be split into its own assembly later if it grows.
