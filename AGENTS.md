@@ -33,6 +33,8 @@ Steps the developer must do inside the Unity Editor (scene wiring, inspector val
 
 All game code lives under `Assets/_Game/` (structure and rules in `docs/requirements.md` §13). Third-party imports go in `Assets/ThirdParty/` and stay unmodified. Game rules are plain C# classes covered by EditMode tests, and MonoBehaviours stay thin.
 
+After changing C#, run `python tools/compile-check.py`. It compiles every game assembly with the asmdef references enforced, and works while the Unity Editor has the project open. Runtime behaviour still needs the developer's Play-mode check.
+
 `AGENTS.md` is the single source of agent instructions, and `CLAUDE.md` only imports it.
 
 ## Repo

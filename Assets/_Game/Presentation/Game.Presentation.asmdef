@@ -1,0 +1,14 @@
+{
+    "name": "Game.Presentation",
+    "rootNamespace": "MarbleRush.Presentation",
+    "references": ["Game.Features", "Game.Core", "Game.Shared", "Unity.TextMeshPro"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

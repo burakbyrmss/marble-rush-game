@@ -1,0 +1,14 @@
+{
+    "name": "Game.Integrations",
+    "rootNamespace": "MarbleRush.Integrations",
+    "references": ["Game.Core", "Game.Shared"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

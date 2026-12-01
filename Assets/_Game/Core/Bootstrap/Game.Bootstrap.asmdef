@@ -1,0 +1,14 @@
+{
+    "name": "Game.Bootstrap",
+    "rootNamespace": "MarbleRush.Bootstrap",
+    "references": ["Game.Presentation", "Game.Integrations", "Game.Features", "Game.Core", "Game.Shared"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
