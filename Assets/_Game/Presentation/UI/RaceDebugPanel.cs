@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Text;
 using MarbleRush.Core.Events;
+using MarbleRush.Features.Marbles;
 using MarbleRush.Features.Players;
 using MarbleRush.Features.Racing;
 using UnityEngine;
@@ -9,9 +10,9 @@ using UnityEngine.InputSystem;
 namespace MarbleRush.Presentation
 {
     /// <summary>
-    /// Developer overlay for milestone M1: phase, timer, seats, Pending Joins and recent join outcomes.
+    /// Developer overlay: phase, timer, seats, Pending Joins, recent join outcomes, race progress and results.
     /// Drawn with IMGUI, which needs no scene setup. Developer tooling only: English, not in the string table.
-    /// F2 hides it; F ends the Race phase early (stands in for "all marbles finished" until M2).
+    /// F2 hides it; F ends the Race phase early.
     /// </summary>
     public sealed class RaceDebugPanel : MonoBehaviour
     {
@@ -22,14 +23,17 @@ namespace MarbleRush.Presentation
         readonly StringBuilder _text = new StringBuilder();
         RaceCycle _cycle;
         Roster _roster;
+        RaceDirector _director;
         string _help = string.Empty;
         bool _visible = true;
         GUIStyle _style;
 
-        public void Bind(RaceCycle cycle, Roster roster, string extraHelp)
+        /// <param name="director">May be null when the Track is missing; race details are then hidden.</param>
+        public void Bind(RaceCycle cycle, Roster roster, RaceDirector director, string extraHelp)
         {
             _cycle = cycle;
             _roster = roster;
+            _director = director;
             _help = extraHelp ?? string.Empty;
             _roster.JoinHandled += OnJoinHandled;
             _cycle.LobbyRestarted += OnLobbyRestarted;
@@ -67,11 +71,11 @@ namespace MarbleRush.Presentation
             if (!_visible || _cycle == null)
                 return;
 
-            _style ??= new GUIStyle(GUI.skin.box) { alignment = TextAnchor.UpperLeft, fontSize = 14, richText = false, wordWrap = false };
+            _style ??= new GUIStyle(GUI.skin.box) { alignment = TextAnchor.UpperLeft, fontSize = 12, richText = false, wordWrap = false };
 
             float scale = Screen.height / ReferenceHeight;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
-            GUI.Box(new Rect(8f, 8f, 420f, ReferenceHeight - 16f), BuildText(), _style);
+            GUI.Box(new Rect(8f, 8f, 330f, ReferenceHeight - 16f), BuildText(), _style);
         }
 
         string BuildText()
@@ -80,9 +84,12 @@ namespace MarbleRush.Presentation
             _text.AppendLine($"RACE #{_cycle.RaceNumber}   {_cycle.Phase}   {Mathf.Max(0f, _cycle.TimeRemaining):0.0}s");
             _text.AppendLine($"Lobby open: {_roster.IsLobbyOpen}");
             _text.AppendLine($"Seated: {_roster.Seated.Count}/{_roster.Rules.PlayerCap}   Pending: {_roster.Pending.Count}");
+            AppendRace();
             _text.AppendLine();
 
-            if (_roster.Entrants.Count > 0)
+            if (_cycle.Phase == RacePhase.Results && _director != null)
+                AppendRanking();
+            else if (_roster.Entrants.Count > 0)
             {
                 _text.AppendLine($"ENTRANTS ({_roster.Entrants.Count})");
                 foreach (RaceEntrant entrant in _roster.Entrants)
@@ -105,6 +112,27 @@ namespace MarbleRush.Presentation
             _text.AppendLine(_help);
             _text.AppendLine("F: finish race now   F2: hide panel");
             return _text.ToString();
+        }
+
+        void AppendRace()
+        {
+            if (_director == null || _cycle.Phase != RacePhase.Race)
+                return;
+
+            int nudges = 0;
+            foreach (Marble marble in _director.MarblesInRace)
+                nudges += marble.NudgesGiven;
+            _text.AppendLine($"Race time: {_director.RaceTime:0.0}s   Finished: {_director.FinishedCount}/{_director.MarblesInRace.Count}   Nudges: {nudges}");
+        }
+
+        void AppendRanking()
+        {
+            _text.AppendLine($"RESULTS ({_director.LastRanking.Count})");
+            foreach (RankedEntrant line in _director.LastRanking)
+            {
+                string status = line.IsDnf ? $"DNF {line.Progress:P0}" : "";
+                _text.AppendLine($"  {line.Place,2}. {line.Entrant} {status}");
+            }
         }
     }
 }

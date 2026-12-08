@@ -1,6 +1,9 @@
+using System;
 using MarbleRush.Core.Configuration;
+using MarbleRush.Features.Marbles;
 using MarbleRush.Features.Players;
 using MarbleRush.Features.Racing;
+using MarbleRush.Features.Tracks;
 using MarbleRush.Integrations;
 using MarbleRush.Presentation;
 using UnityEngine;
@@ -13,7 +16,15 @@ namespace MarbleRush.Bootstrap
     /// </summary>
     public sealed class GameBootstrap : MonoBehaviour
     {
+        /// <summary>100 physics steps per second keeps fast marbles stable on thin pegs.</summary>
+        const float PhysicsStepSeconds = 0.01f;
+
+        /// <summary>Movement smaller than this (world units, ~half a marble) counts as standing still.</summary>
+        const float StuckDistance = 0.15f;
+
         [SerializeField] GameSettings settings;
+        [SerializeField] Track track;
+        [SerializeField] Marble marblePrefab;
         [SerializeField] int targetFrameRate = 60;
 
         Simulator _simulator;
@@ -26,6 +37,7 @@ namespace MarbleRush.Bootstrap
             Application.runInBackground = true;
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = targetFrameRate;
+            Time.fixedDeltaTime = PhysicsStepSeconds;
 
             if (settings == null)
             {
@@ -38,14 +50,40 @@ namespace MarbleRush.Bootstrap
                 new RaceCycleTimings(settings.LobbySeconds, settings.CountdownSeconds, settings.RaceTimeLimitSeconds, settings.ResultsSeconds),
                 roster);
 
-            // M1: the Simulator is the only Event Source. TikFinity arrives in M6.
+            // The Simulator is the only Event Source until TikFinity arrives in M6.
             _simulator = new Simulator();
             _joinCommands = new JoinCommandHandler(_simulator, roster);
 
+            RaceDirector director = CreateRaceDirector(roster);
+
             gameObject.AddComponent<SimulatorHotkeys>().Bind(_simulator);
-            gameObject.AddComponent<RaceDebugPanel>().Bind(_cycle, roster, SimulatorHotkeys.Legend);
+            gameObject.AddComponent<RaceDebugPanel>().Bind(_cycle, roster, director, SimulatorHotkeys.Legend);
 
             _cycle.Start();
+        }
+
+        RaceDirector CreateRaceDirector(Roster roster)
+        {
+            if (track == null || marblePrefab == null)
+            {
+                Debug.LogError("[Bootstrap] Track or Marble prefab not assigned. Run Marble Rush > Build Track.", this);
+                return null;
+            }
+
+            int marbleCount = Math.Max(settings.PlayerCap, settings.MinimumField);
+            if (marbleCount > track.SlotCount)
+            {
+                Debug.LogError($"[Bootstrap] The track has {track.SlotCount} Start Slots but the field can reach {marbleCount} marbles. Lower the Player Cap or the minimum field in GameSettings.", this);
+                return null;
+            }
+
+            var marblesRoot = new GameObject("Marbles").transform;
+            var pool = new MarblePool(marblePrefab, marblesRoot, marbleCount,
+                new StuckRules(settings.StuckSeconds, StuckDistance, settings.MaxNudges));
+
+            RaceDirector director = gameObject.AddComponent<RaceDirector>();
+            director.Bind(_cycle, roster, track, pool, new System.Random());
+            return director;
         }
 
         void Update()
