@@ -60,9 +60,13 @@ A chat message counts as the **Join Command** when, after normalizing, the whole
 
 ## 5. Track and camera
 
-- **Layout:** one full-height vertical **Track** that fits the whole 9:16 frame. Marbles descend through ramps, pegs and a few moving obstacles (e.g. spinners) into a finish funnel.
-- **Camera:** fixed. It never moves, so every Player can always see their own marble.
-- **2.5D board:** the Track is a vertical board with real 3D physics and lit 3D marbles, but every marble's depth (Z) is locked to the board plane. Marbles cannot drift toward or away from the camera, hide behind each other, or fall off the front. The camera is orthographic and shows the whole 9 × 16-unit board.
+- **True 3D:** marbles roll freely in all three dimensions down a 3D **Track** (ramps, banked turns, drops, rails, moving obstacles, finish funnel). Nothing locks them to a plane. See [ADR-0002](adr/0002-3d-course-with-camera-system.md).
+- **Progress** follows the path along the Track (through invisible checkpoints), not just height, because a 3D course can turn, climb and double back.
+- **Cameras:** the race is shown through automatic cameras that the streamer never steers by hand:
+  - **Follow Camera:** moves smoothly to keep the **Leaders** (the top 3 marbles by Progress) in frame.
+  - **Cinematic Shots:** wide-angle, cinematic points of view on the course.
+  - **Open:** which camera is live at which moment (the shot switching rules) is decided later.
+- **Consequence:** a Player's marble is not always on screen during the race. Name Labels and the Results screen remain the way every Player finds their result.
 - **MVP:** one hand-built Track. Track rotation is a later milestone.
 - **Target race length:** 30–60 s. The 90 s time limit from §1 is a safety net.
 

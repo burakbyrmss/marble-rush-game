@@ -36,6 +36,14 @@ Every milestone ends with a code review and a Play-mode check, following the ver
 
 **Verify:** 30 marbles race to the finish, stuck marbles get freed, and no race freezes past its time limit. The fairness tests (identical physics on every pooled marble) pass in the Test Runner.
 
+## M2b: 3D course + cameras
+Replaces M2's flat board, which locked marbles to a plane, with a true 3D course (§5, ADR-0002). M2's race logic, Nudges, ranking, pooling and M3's overlay are kept.
+- A 3D Track: marbles free in all axes; out of bounds as a 3D volume; Progress along the path through checkpoints (§5, §7).
+- Follow Camera that smoothly keeps the Leaders in frame.
+- At least one Cinematic Shot, plus a simple placeholder rule for which camera is live until the switching rules are decided.
+
+**Verify:** marbles race down the 3D course with no plane lock, the Follow Camera stays smooth on the top 3, Progress-based Leaders are correct on turns, and Name Labels stay readable from every camera.
+
 ## M3: Stream presentation
 - Name Labels (§4), Player Colors, grey House Marbles and the join pulse (§5).
 - The Lobby, Countdown and Results screens, including the Podium (§11).
