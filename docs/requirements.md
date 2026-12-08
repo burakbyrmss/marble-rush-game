@@ -132,7 +132,7 @@ Gifts never change physics, Start Slots or results.
 - A **Podium** for 1st–3rd with large Name Labels.
 - A compact list of places 4–10.
 - A summary line, e.g. "30 racers · 2 DNF".
-- House Marbles appear in the order but are visibly marked. If a House Marble wins, the Podium reads "House wins! 🏠".
+- House Marbles appear in the order but are visibly marked. If a House Marble wins, the Podium reads "Ev kazandı!" ("House wins!"). The 🏠 is left out because color emoji are out of MVP scope (§4).
 
 **Leaderboard:**
 - Counts **wins** and **podium finishes** per viewer, keyed by `userId`.
@@ -154,7 +154,8 @@ Gifts never change physics, Start Slots or results.
 
 ## 12a. Language
 
-- **On-screen text is Turkish.** Every visible string comes from one string table, keyed like `lobby.prompt`, and is never written literally into scripts. Adding a language later means adding one more table.
+- **On-screen text is Turkish.** Every visible string comes from one string table, keyed like `lobby.prompt`, and is never written literally into scripts. The table is a plain `key = value` text file (`Presentation/UI/Resources/Strings/tr.txt`). Adding a language later means adding one more file.
+- Viewer names are always shown as plain text, never interpreted as formatting tags.
 - Code, identifiers, logs, docs and commit messages are in English. The domain terms come from GLOSSARY.md.
 - Gift names are shown as TikFinity delivers them, often in English. An optional mapping (e.g. `Rose → Gül`) comes after the MVP.
 
@@ -165,7 +166,7 @@ Gifts never change physics, Start Slots or results.
   - gate opening, countdown beeps, finish chime and Podium fanfare,
   - gift chimes scaled by Gift Tier,
   - marble collision clicks, capped to a few per frame and scaled by impact speed.
-- Every sound is CC0 or royalty-free, with its source and license recorded under `Assets/ThirdParty/`.
+- In the MVP every sound is synthesized in code at startup, so the game ships no third-party audio and nothing needs a license. Any recorded sound added later must be CC0 or royalty-free, with its source and license recorded under `Assets/ThirdParty/`.
 - Master volume and mute are in the F1 settings.
 - The streamer captures game audio with an application-audio source. Window Capture carries no sound.
 

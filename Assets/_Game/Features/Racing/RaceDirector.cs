@@ -41,6 +41,9 @@ namespace MarbleRush.Features.Racing
         public int FinishedCount => _finishedCount;
         public IReadOnlyList<Marble> MarblesInRace => _pool.InUse;
 
+        /// <summary>Every pooled marble, in use or not.</summary>
+        public IReadOnlyList<Marble> AllMarbles => _pool.All;
+
         public void Bind(RaceCycle cycle, Roster roster, Track track, MarblePool pool, Random random)
         {
             _cycle = cycle;

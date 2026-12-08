@@ -43,7 +43,9 @@ Every milestone ends with a code review and a Play-mode check, following the ver
 - Status in the window title (§12).
 - Race sound effects: gate, countdown, finish, Podium and throttled collisions (§12b).
 
-**Verify:** a full Race Cycle looks ready to broadcast at the default window size.
+- Pending Join notes on screen (§1).
+
+**Verify:** a full Race Cycle looks ready to broadcast at the default window size. Labels stay upright and follow their marbles, colors match between marble, label and Results, and the Countdown, gate, finishes and Podium are audible.
 
 ## M4: Gifts
 - Gift Streaks, Gift Tiers, marble effects and celebrations, and the banner queue (§9).
