@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Core::MarbleRush.Core.Configuration.GameSettings
   lobbySeconds: 15
   countdownSeconds: 5
-  raceTimeLimitSeconds: 20
+  raceTimeLimitSeconds: 90
   resultsSeconds: 12
   playerCap: 30
   minimumField: 8

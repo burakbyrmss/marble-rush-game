@@ -7,7 +7,10 @@
         "Game.Features",
         "Game.Shared",
         "Unity.TextMeshPro",
-        "UnityEngine.UI"
+        "UnityEngine.UI",
+        "Unity.Splines",
+        "Unity.Mathematics",
+        "Unity.Cinemachine"
     ],
     "includePlatforms": [
         "Editor"

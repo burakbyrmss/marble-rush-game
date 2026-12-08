@@ -45,7 +45,7 @@ namespace MarbleRush.Tests.EditMode
                 Assert.That(marble.Body.linearDamping, Is.EqualTo(MarblePhysics.LinearDamping));
                 Assert.That(marble.Body.angularDamping, Is.EqualTo(MarblePhysics.AngularDamping));
                 Assert.That(marble.Body.collisionDetectionMode, Is.EqualTo(CollisionDetectionMode.ContinuousDynamic));
-                Assert.That(marble.Body.constraints, Is.EqualTo(RigidbodyConstraints.FreezePositionZ));
+                Assert.That(marble.Body.constraints, Is.EqualTo(RigidbodyConstraints.None), "True 3D: no axis locked (§5).");
                 Assert.That(marble.transform.localScale, Is.EqualTo(Vector3.one * MarblePhysics.Radius * 2f));
                 Assert.That(marble.Collider.radius, Is.EqualTo(0.5f));
             }

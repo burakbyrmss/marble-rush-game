@@ -2,13 +2,17 @@ using UnityEngine;
 
 namespace MarbleRush.Features.Tracks
 {
-    /// <summary>A rotating bar obstacle. Its starting angle is randomized every race (requirements §6).</summary>
+    /// <summary>
+    /// A rotating bar obstacle. It turns around its own local up axis, so it can sweep across a tilted section of
+    /// the Track. Its starting angle is randomized every race (requirements §6).
+    /// </summary>
     [RequireComponent(typeof(Rigidbody))]
     public sealed class Spinner : MonoBehaviour
     {
         [SerializeField] float degreesPerSecond = 90f;
 
         Rigidbody _body;
+        Quaternion _baseRotation;
         float _angle;
 
         void Awake()
@@ -16,22 +20,23 @@ namespace MarbleRush.Features.Tracks
             _body = GetComponent<Rigidbody>();
             _body.isKinematic = true;
             _body.interpolation = RigidbodyInterpolation.Interpolate;
-            _angle = transform.eulerAngles.z;
+            _baseRotation = transform.rotation;
         }
+
+        Quaternion RotationAt(float degrees) => _baseRotation * Quaternion.AngleAxis(degrees, Vector3.up);
 
         public void SetPhase(float degrees)
         {
             _angle = degrees;
-            Quaternion rotation = Quaternion.Euler(0f, 0f, degrees);
-            transform.rotation = rotation;
+            transform.rotation = RotationAt(degrees);
             if (_body != null)
-                _body.rotation = rotation;
+                _body.rotation = transform.rotation;
         }
 
         void FixedUpdate()
         {
             _angle = Mathf.Repeat(_angle + degreesPerSecond * Time.fixedDeltaTime, 360f);
-            _body.MoveRotation(Quaternion.Euler(0f, 0f, _angle));
+            _body.MoveRotation(RotationAt(_angle));
         }
     }
 }

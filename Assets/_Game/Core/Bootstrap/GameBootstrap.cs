@@ -29,6 +29,7 @@ namespace MarbleRush.Bootstrap
         [SerializeField] GameSettings settings;
         [SerializeField] Track track;
         [SerializeField] Marble marblePrefab;
+        [SerializeField] CameraRig cameraRig;
         [SerializeField] int targetFrameRate = 60;
 
         Simulator _simulator;
@@ -86,6 +87,10 @@ namespace MarbleRush.Bootstrap
             {
                 gameObject.AddComponent<MarbleIdentityView>().Bind(_cycle, director, identities, camera, labelLayer);
                 gameObject.AddComponent<RaceAudio>().Bind(_cycle, director);
+                if (cameraRig != null)
+                    gameObject.AddComponent<CameraDirector>().Bind(_cycle, director, cameraRig);
+                else
+                    Debug.LogError("[Bootstrap] Camera rig not assigned. Run Marble Rush > Build Track.", this);
             }
             gameObject.AddComponent<StreamOverlay>().Bind(_cycle, roster, director, strings, identities, screens);
         }

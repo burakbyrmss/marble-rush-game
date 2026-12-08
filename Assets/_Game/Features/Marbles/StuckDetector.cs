@@ -30,7 +30,7 @@ namespace MarbleRush.Features.Marbles
     public sealed class StuckDetector
     {
         readonly StuckRules _rules;
-        Vector2 _anchor;
+        Vector3 _anchor;
         float _anchorTime;
         bool _watching;
 
@@ -49,7 +49,7 @@ namespace MarbleRush.Features.Marbles
         }
 
         /// <summary>Starts (or restarts) watching from this position, e.g. at release or after a respawn.</summary>
-        public void Watch(float time, Vector2 position)
+        public void Watch(float time, Vector3 position)
         {
             _anchor = position;
             _anchorTime = time;
@@ -60,7 +60,7 @@ namespace MarbleRush.Features.Marbles
         /// Feeds the marble's current position. Returns true exactly when a Nudge should be applied now;
         /// the Nudge is counted and watching restarts from here.
         /// </summary>
-        public bool Update(float time, Vector2 position)
+        public bool Update(float time, Vector3 position)
         {
             if (!_watching)
                 return false;
