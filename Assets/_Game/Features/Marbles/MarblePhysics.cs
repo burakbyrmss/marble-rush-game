@@ -50,7 +50,7 @@ namespace MarbleRush.Features.Marbles
             body.useGravity = true;
             body.interpolation = RigidbodyInterpolation.Interpolate;
             body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic; // Fast marbles must not pass through walls (§7).
-            body.constraints = RigidbodyConstraints.FreezePositionZ; // 2.5D board: marbles stay on the track plane.
+            body.constraints = RigidbodyConstraints.None; // True 3D: marbles move freely in every direction (§5).
         }
     }
 }

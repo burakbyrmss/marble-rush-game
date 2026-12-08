@@ -1,7 +1,12 @@
 {
     "name": "Game.Features",
     "rootNamespace": "MarbleRush.Features",
-    "references": ["Game.Core", "Game.Shared"],
+    "references": [
+        "Game.Core",
+        "Game.Shared",
+        "Unity.Splines",
+        "Unity.Mathematics"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

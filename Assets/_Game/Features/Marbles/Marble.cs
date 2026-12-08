@@ -21,12 +21,13 @@ namespace MarbleRush.Features.Marbles
         public RaceEntrant Entrant { get; private set; }
         public int FinishOrder { get; private set; }
         public bool IsFinished => FinishOrder > 0;
-        public float LowestY { get; private set; }
+        /// <summary>Best Progress reached this race: 0 at the start, 1 at the Finish Line.</summary>
+        public float Progress { get; private set; }
         public int NudgesGiven => _stuck.NudgesGiven;
         public Rigidbody Body => _body;
         public SphereCollider Collider => _collider;
         public Renderer Renderer { get; private set; }
-        public Vector2 Position => _body.position;
+        public Vector3 Position => _body.position;
 
         /// <summary>Called once by the pool, right after the marble is created.</summary>
         public void Initialize(StuckRules stuckRules)
@@ -40,36 +41,36 @@ namespace MarbleRush.Features.Marbles
         }
 
         /// <summary>Shows the marble at a Start Slot, held still until <see cref="Release"/>.</summary>
-        public void PlaceAtStart(RaceEntrant entrant, Vector3 position)
+        public void PlaceAtStart(RaceEntrant entrant, Pose pose)
         {
             Entrant = entrant;
             FinishOrder = 0;
-            LowestY = position.y;
+            Progress = 0f;
             _stuck.Reset();
 
             gameObject.SetActive(true);
             _body.isKinematic = true;
-            transform.SetPositionAndRotation(position, Quaternion.identity);
-            _body.position = position;
-            _body.rotation = Quaternion.identity;
+            transform.SetPositionAndRotation(pose.position, pose.rotation);
+            _body.position = pose.position;
+            _body.rotation = pose.rotation;
         }
 
         /// <summary>Replaces the entrant without moving the marble (when the Lobby closes).</summary>
         public void AssignEntrant(RaceEntrant entrant) => Entrant = entrant;
 
         /// <summary>Lets physics take over, with a tiny random offset and spin (§6).</summary>
-        public void Release(Vector2 offset, float spin, float raceTime)
+        public void Release(Vector3 offset, Vector3 spin, float raceTime)
         {
-            Vector3 position = _body.position + (Vector3)offset;
+            Vector3 position = _body.position + offset;
             transform.position = position;
             _body.position = position;
             _body.isKinematic = false;
             _body.linearVelocity = Vector3.zero;
-            _body.angularVelocity = new Vector3(0f, 0f, spin);
+            _body.angularVelocity = spin;
             _stuck.Watch(raceTime, position);
         }
 
-        public void RecordProgress() => LowestY = Mathf.Min(LowestY, _body.position.y);
+        public void RecordProgress(float progress) => Progress = Mathf.Max(Progress, progress);
 
         public void MarkFinished(int finishOrder) => FinishOrder = finishOrder;
 
@@ -86,7 +87,7 @@ namespace MarbleRush.Features.Marbles
         /// <summary>True when the marble has been still long enough to earn a Nudge now.</summary>
         public bool NeedsNudge(float raceTime) => _stuck.Update(raceTime, Position);
 
-        public void Nudge(Vector2 impulse) => _body.AddForce(impulse, ForceMode.Impulse);
+        public void Nudge(Vector3 impulse) => _body.AddForce(impulse, ForceMode.Impulse);
 
         void OnCollisionEnter(Collision collision) => Impacted?.Invoke(this, collision.relativeVelocity.magnitude);
 

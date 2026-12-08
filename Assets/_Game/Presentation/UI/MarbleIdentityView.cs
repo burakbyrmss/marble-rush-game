@@ -10,7 +10,8 @@ namespace MarbleRush.Presentation
     /// <summary>
     /// Shows who each marble is: tints it with its Player Color and keeps its Name Label floating above it.
     /// A marble that appears during the Lobby gets the join pulse so the viewer can spot it (requirements §4, §5).
-    /// Labels do not follow the marble's rotation, so they stay upright while it rolls.
+    /// Labels do not follow the marble's rotation, so they stay upright while it rolls. They shrink with distance
+    /// from the camera and hide when their marble is behind it.
     /// </summary>
     public sealed class MarbleIdentityView : MonoBehaviour
     {
@@ -18,6 +19,8 @@ namespace MarbleRush.Presentation
         const float LabelFontSize = 26f;
         const float PulseSeconds = 0.8f;
         const float PulseScale = 0.8f;     // Extra scale at the start of the pulse.
+        const float FullSizeDepth = 8f;    // Labels are full size up to this camera distance, then shrink.
+        const float MinDepthScale = 0.45f;
         static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
 
         readonly List<Slot> _slots = new List<Slot>();
@@ -113,13 +116,21 @@ namespace MarbleRush.Presentation
         void Follow(Slot slot)
         {
             Vector3 world = slot.Marble.transform.position + Vector3.up * LabelOffset;
-            Vector2 screen = _camera.WorldToScreenPoint(world);
+            Vector3 screen = _camera.WorldToScreenPoint(world);
+
+            // Behind the camera, a projected point lands somewhere misleading: hide the label instead.
+            bool inFront = screen.z > _camera.nearClipPlane;
+            slot.Label.enabled = inFront;
+            if (!inFront)
+                return;
+
             if (RectTransformUtility.ScreenPointToLocalPointInRectangle(_layer, screen, _camera, out Vector2 local))
                 slot.Label.rectTransform.anchoredPosition = local;
 
+            float depthScale = Mathf.Clamp(FullSizeDepth / screen.z, MinDepthScale, 1f);
             float t = (Time.time - slot.PulseStart) / PulseSeconds;
-            float scale = t < 1f ? 1f + PulseScale * (1f - t) * Mathf.Abs(Mathf.Sin(t * Mathf.PI * 3f)) : 1f;
-            slot.Label.rectTransform.localScale = Vector3.one * scale;
+            float pulse = t < 1f ? 1f + PulseScale * (1f - t) * Mathf.Abs(Mathf.Sin(t * Mathf.PI * 3f)) : 1f;
+            slot.Label.rectTransform.localScale = Vector3.one * (depthScale * pulse);
         }
     }
 }

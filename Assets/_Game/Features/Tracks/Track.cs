@@ -1,56 +1,82 @@
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Splines;
 
 namespace MarbleRush.Features.Tracks
 {
     /// <summary>
-    /// The course in the scene: where the Start Slots are, where the Finish Line is, what counts as out of
-    /// bounds, and the obstacles to randomize. Geometry is built by Marble Rush > Build Track.
-    /// The board is 9 × 16 world units, centered on the origin, matching the 9:16 frame.
+    /// The 3D course in the scene (requirements §5). Its centerline is a Unity Splines path; everything else
+    /// (Start Slots, Progress, the Finish Line, respawn points, out-of-bounds) is measured along that path.
+    /// Built by Marble Rush > Build Track; edit the spline in the Scene view and rebuild to reshape the course.
     /// </summary>
     public sealed class Track : MonoBehaviour
     {
-        [Header("Start Slots")]
-        [SerializeField] Vector2 firstSlot = new Vector2(-3.6f, 7.5f);
-        [SerializeField, Min(1)] int slotColumns = 10;
-        [SerializeField, Min(1)] int slotRows = 3;
-        [SerializeField] Vector2 slotSpacing = new Vector2(0.8f, 0.4f);
+        /// <summary>Samples per unit of path length when reading the spline. Dense enough for exact Progress.</summary>
+        const float SamplesPerUnit = 10f;
 
-        [Header("Course")]
-        [SerializeField] float finishLineY = -6.6f;
-        [SerializeField] float respawnY = 6.2f;
-        [SerializeField] float respawnHalfWidth = 3.5f;
+        [Header("Path")]
+        [SerializeField] SplineContainer path;
+        [Tooltip("Distance along the path where the Finish Line is.")]
+        [SerializeField] float finishDistance = 100f;
+
+        [Header("Start Slots")]
+        [SerializeField] float firstRowDistance = 0.6f;
+        [SerializeField, Min(1)] int slotColumns = 6;
+        [SerializeField, Min(1)] int slotRows = 5;
+        [SerializeField] Vector2 slotSpacing = new Vector2(0.45f, 0.45f);
 
         [Header("Out of bounds")]
-        [SerializeField] float boundsHalfWidth = 4.9f;
-        [SerializeField] float boundsBottomY = -8.5f;
-        [SerializeField] float boundsTopY = 9f;
+        [Tooltip("A marble this far from the centerline has left the Track.")]
+        [SerializeField] float offTrackDistance = 3f;
+        [Tooltip("Respawns put the marble this far behind its best Progress.")]
+        [SerializeField] float respawnSetback = 2f;
 
         [Header("Parts")]
         [SerializeField] GameObject startGate;
         [SerializeField] Spinner[] spinners = new Spinner[0];
 
-        public int SlotCount => slotColumns * slotRows;
-        public float StartY => firstSlot.y;
-        public float FinishLineY => finishLineY;
+        PathProgress _progress;
 
-        public Vector3 GetSlotPosition(int slot)
+        public SplineContainer Spline => path;
+        public int SlotCount => slotColumns * slotRows;
+        public float FinishDistance => finishDistance;
+        public float OffTrackDistance => offTrackDistance;
+
+        /// <summary>The centerline, read from the spline once and cached.</summary>
+        public PathProgress Path => _progress ??= Sample(path);
+
+        /// <summary>Reads a spline into a dense polyline in world space.</summary>
+        public static PathProgress Sample(SplineContainer container)
+        {
+            int samples = Mathf.Max(2, Mathf.CeilToInt(container.CalculateLength() * SamplesPerUnit));
+            var points = new List<Vector3>(samples + 1);
+            for (int i = 0; i <= samples; i++)
+                points.Add(container.EvaluatePosition(i / (float)samples));
+            return new PathProgress(points);
+        }
+
+        /// <summary>Start Slots form a grid on the start platform: rows along the path, columns across it.</summary>
+        public Pose GetSlotPose(int slot)
         {
             int column = slot % slotColumns;
             int row = slot / slotColumns;
-            return new Vector3(firstSlot.x + column * slotSpacing.x, firstSlot.y - row * slotSpacing.y, 0f);
+            PathFrame frame = Path.FrameAt(firstRowDistance + row * slotSpacing.y);
+            float across = (column - (slotColumns - 1) / 2f) * slotSpacing.x;
+            Vector3 position = frame.Position + frame.Right * across + frame.Up * 0.2f;
+            return new Pose(position, frame.Rotation);
         }
 
-        public bool IsOutOfBounds(Vector2 position) =>
-            Mathf.Abs(position.x) > boundsHalfWidth || position.y < boundsBottomY || position.y > boundsTopY;
+        /// <summary>0 at the start, 1 at the Finish Line.</summary>
+        public float ProgressOf(float distance) => Mathf.Clamp01(distance / finishDistance);
 
-        public Vector3 GetRespawnPosition(System.Random random)
+        public bool IsOutOfBounds(float offPath) => offPath > offTrackDistance;
+
+        /// <summary>A safe point on the centerline a little behind where the marble got to (requirements §7).</summary>
+        public Vector3 GetRespawnPosition(float bestDistance)
         {
-            float x = Mathf.Lerp(-respawnHalfWidth, respawnHalfWidth, (float)random.NextDouble());
-            return new Vector3(x, respawnY, 0f);
+            PathFrame frame = Path.FrameAt(Mathf.Max(0f, bestDistance - respawnSetback));
+            return frame.Position + frame.Up * 0.4f;
         }
-
-        /// <summary>0 at the start, 1 at the Finish Line, from the lowest point a marble has reached (§7).</summary>
-        public float ProgressOf(float lowestY) => Mathf.Clamp01((StartY - lowestY) / (StartY - finishLineY));
 
         public void SetGateClosed(bool closed)
         {

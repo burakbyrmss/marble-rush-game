@@ -111,6 +111,7 @@ namespace MarbleRush.Presentation
             _text.AppendLine("KEYS");
             _text.AppendLine(_help);
             _text.AppendLine("F: finish race now   F2: hide panel");
+            _text.AppendLine("C: next camera (until the next phase)");
             return _text.ToString();
         }
 

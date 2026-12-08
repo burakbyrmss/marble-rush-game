@@ -101,7 +101,7 @@ A chat message counts as the **Join Command** when, after normalizing, the whole
 ## 7. Stuck, lost and unfinished marbles
 
 - **Stuck:** if a marble moves less than a small threshold distance for 3 s, it gets a small random **Nudge**. After 3 Nudges in one race, no more are given, and the marble stays where it is.
-- **Out of bounds:** a marble that leaves the Track hits an invisible boundary volume and respawns at the top. Marbles use continuous collision detection so they rarely pass through walls.
+- **Out of bounds:** a marble more than 3 units from the Track's centerline has left the Track. It respawns on the centerline 2 units behind the best Progress it reached, so falling off costs time but does not send it back to the start. The same rule applies to every marble. Marbles use continuous collision detection so they rarely pass through walls.
 - **Time limit:** marbles still racing when the time limit runs out are **DNF**. In Results they are placed after every finisher, ordered by **Progress**, the furthest point down the Track each one reached.
 - All thresholds are configurable.
 
