@@ -67,8 +67,17 @@ A chat message counts as the **Join Command** when, after normalizing, the whole
   - **Cinematic Shots:** wide-angle, cinematic points of view on the course.
   - **Open:** which camera is live at which moment (the shot switching rules) is decided later.
 - **Consequence:** a Player's marble is not always on screen during the race. Name Labels and the Results screen remain the way every Player finds their result.
+- **Course shape (MVP):** one long descending run on a single path, wide enough for 30 marbles to bunch and overtake:
+  1. start gate on a hilltop platform,
+  2. wide banked switchbacks down a slope,
+  3. a spiral around a tower,
+  4. an obstacle section (spinners, bumpers),
+  5. a jump or drop onto a lower deck,
+  6. a funnel into the Finish Line.
+
+  Rails keep marbles on the Track. Forking paths are a later track variant, once their fairness can be checked.
 - **MVP:** one hand-built Track. Track rotation is a later milestone.
-- **Target race length:** 30–60 s. The 90 s time limit from §1 is a safety net.
+- **Target race length:** 30–60 s, with about 40–50 s aimed for on this course. The 90 s time limit from §1 is a safety net.
 
 ### Marble appearance
 
