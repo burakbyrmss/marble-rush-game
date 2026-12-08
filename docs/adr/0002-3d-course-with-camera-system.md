@@ -4,5 +4,6 @@ The interview first chose one fixed camera showing the whole Track, so every Pla
 
 ## Consequences
 - A Player's marble is not always on screen during the race. Name Labels on visible marbles and the Results screen carry identification.
-- Progress is measured along the path through checkpoints, because height alone cannot rank marbles on a 3D course that turns or climbs.
+- Progress is measured along the Track's spline centerline, because height alone cannot rank marbles on a 3D course that turns or climbs.
+- The course is built with Unity Splines (generated track meshes) and the cameras with Cinemachine 3 (requirements §13).
 - The shot switching rules (which camera is live when) are still open and are decided before the camera work is finished.

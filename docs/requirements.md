@@ -61,7 +61,7 @@ A chat message counts as the **Join Command** when, after normalizing, the whole
 ## 5. Track and camera
 
 - **True 3D:** marbles roll freely in all three dimensions down a 3D **Track** (ramps, banked turns, drops, rails, moving obstacles, finish funnel). Nothing locks them to a plane. See [ADR-0002](adr/0002-3d-course-with-camera-system.md).
-- **Progress** follows the path along the Track (through invisible checkpoints), not just height, because a 3D course can turn, climb and double back.
+- **Progress** is the distance along the Track's centerline, not just height, because a 3D course can turn, climb and double back.
 - **Cameras:** the race is shown through automatic cameras that the streamer never steers by hand:
   - **Follow Camera:** moves smoothly to keep the **Leaders** (the top 3 marbles by Progress) in frame.
   - **Cinematic Shots:** wide-angle, cinematic points of view on the course.
@@ -204,6 +204,7 @@ Assets/
 - **No DI framework, and no ECS/DOTS.**
 - **Communication:** plain C# events (observer pattern).
 - **UI:** uGUI + TextMeshPro. UI Toolkit is optional, and only for the F1 settings panel.
+- **Unity packages for the 3D course:** **Splines** holds the Track's centerline (editable in the Scene view). The track surface and rails are generated as meshes along it, and Progress is read from it. **Cinemachine 3** runs every camera: the Follow Camera's target group of Leaders, the Cinematic Shots, and blends between them. Both are used only behind the game's own `Track` and camera-director classes.
 - **Seams for later replacement:** `ILiveEventSource` (TikFinity / Simulator) and `ILeaderboardStore` (local JSON file, later the backend API).
 - The `Integrations/Simulator` folder is named after the glossary term Simulator, not "Mock".
 

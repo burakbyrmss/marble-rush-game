@@ -38,9 +38,10 @@ Every milestone ends with a code review and a Play-mode check, following the ver
 
 ## M2b: 3D course + cameras
 Replaces M2's flat board, which locked marbles to a plane, with a true 3D course (§5, ADR-0002). M2's race logic, Nudges, ranking, pooling and M3's overlay are kept.
-- A 3D Track: marbles free in all axes; out of bounds as a 3D volume; Progress along the path through checkpoints (§5, §7).
-- Follow Camera that smoothly keeps the Leaders in frame.
-- At least one Cinematic Shot, plus a simple placeholder rule for which camera is live until the switching rules are decided.
+- A 3D Track built on a Unity Splines centerline, with the track surface and rails generated as meshes along it. Marbles are free in all axes, out of bounds is a 3D volume, and Progress is the distance along the spline (§5, §7, §13).
+- Cinemachine 3 cameras.
+- A Follow Camera that smoothly keeps the Leaders in frame (Cinemachine target group).
+- At least one Cinematic Shot, plus a placeholder rule for which camera is live until the switching rules are decided: the start area during Lobby and Countdown, the Follow Camera during the Race, the finish area during Results.
 
 **Verify:** marbles race down the 3D course with no plane lock, the Follow Camera stays smooth on the top 3, Progress-based Leaders are correct on turns, and Name Labels stay readable from every camera.
 
