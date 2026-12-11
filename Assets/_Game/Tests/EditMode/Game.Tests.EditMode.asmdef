@@ -1,14 +1,28 @@
 {
     "name": "Game.Tests.EditMode",
     "rootNamespace": "MarbleRush.Tests.EditMode",
-    "references": ["Game.Shared", "Game.Core", "Game.Features", "Game.Integrations", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
-    "includePlatforms": ["Editor"],
+    "references": [
+        "Game.Shared",
+        "Game.Core",
+        "Game.Features",
+        "Game.Integrations",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner",
+        "Game.Presentation"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
     "overrideReferences": true,
-    "precompiledReferences": ["nunit.framework.dll"],
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
     "autoReferenced": false,
-    "defineConstraints": ["UNITY_INCLUDE_TESTS"],
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
     "versionDefines": [],
     "noEngineReferences": false
 }

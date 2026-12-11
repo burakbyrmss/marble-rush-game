@@ -36,6 +36,15 @@ Every milestone ends with a code review and a Play-mode check, following the ver
 
 **Verify:** 30 marbles race to the finish, stuck marbles get freed, and no race freezes past its time limit. The fairness tests (identical physics on every pooled marble) pass in the Test Runner.
 
+## M2b: 3D course + cameras
+Replaces M2's flat board, which locked marbles to a plane, with a true 3D course (§5, ADR-0002). M2's race logic, Nudges, ranking, pooling and M3's overlay are kept.
+- A 3D Track built on a Unity Splines centerline, with the track surface and rails generated as meshes along it. Marbles are free in all axes, out of bounds is a 3D volume, and Progress is the distance along the spline (§5, §7, §13).
+- Cinemachine 3 cameras.
+- A Follow Camera that smoothly keeps the Leaders in frame (Cinemachine target group).
+- At least one Cinematic Shot, plus a placeholder rule for which camera is live until the switching rules are decided: the start area during Lobby and Countdown, the Follow Camera during the Race, the finish area during Results.
+
+**Verify:** marbles race down the 3D course with no plane lock, the Follow Camera stays smooth on the top 3, Progress-based Leaders are correct on turns, and Name Labels stay readable from every camera.
+
 ## M3: Stream presentation
 - Name Labels (§4), Player Colors, grey House Marbles and the join pulse (§5).
 - The Lobby, Countdown and Results screens, including the Podium (§11).
@@ -43,7 +52,9 @@ Every milestone ends with a code review and a Play-mode check, following the ver
 - Status in the window title (§12).
 - Race sound effects: gate, countdown, finish, Podium and throttled collisions (§12b).
 
-**Verify:** a full Race Cycle looks ready to broadcast at the default window size.
+- Pending Join notes on screen (§1).
+
+**Verify:** a full Race Cycle looks ready to broadcast at the default window size. Labels stay upright and follow their marbles, colors match between marble, label and Results, and the Countdown, gate, finishes and Podium are audible.
 
 ## M4: Gifts
 - Gift Streaks, Gift Tiers, marble effects and celebrations, and the banner queue (§9).

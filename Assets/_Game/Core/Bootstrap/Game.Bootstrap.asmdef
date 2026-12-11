@@ -1,7 +1,15 @@
 {
     "name": "Game.Bootstrap",
     "rootNamespace": "MarbleRush.Bootstrap",
-    "references": ["Game.Presentation", "Game.Integrations", "Game.Features", "Game.Core", "Game.Shared"],
+    "references": [
+        "Game.Presentation",
+        "Game.Integrations",
+        "Game.Features",
+        "Game.Core",
+        "Game.Shared",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

@@ -6,6 +6,7 @@ using MarbleRush.Features.Racing;
 using MarbleRush.Features.Tracks;
 using MarbleRush.Integrations;
 using MarbleRush.Presentation;
+using TMPro;
 using UnityEngine;
 
 namespace MarbleRush.Bootstrap
@@ -21,6 +22,9 @@ namespace MarbleRush.Bootstrap
 
         /// <summary>Movement smaller than this (world units, ~half a marble) counts as standing still.</summary>
         const float StuckDistance = 0.15f;
+
+        /// <summary>Turkish string table under a Resources folder (requirements §12a).</summary>
+        const string StringTablePath = "Strings/tr";
 
         [SerializeField] GameSettings settings;
         [SerializeField] Track track;
@@ -55,11 +59,35 @@ namespace MarbleRush.Bootstrap
             _joinCommands = new JoinCommandHandler(_simulator, roster);
 
             RaceDirector director = CreateRaceDirector(roster);
+            CreatePresentation(roster, director);
 
             gameObject.AddComponent<SimulatorHotkeys>().Bind(_simulator);
             gameObject.AddComponent<RaceDebugPanel>().Bind(_cycle, roster, director, SimulatorHotkeys.Legend);
 
+            _cycle.PhaseChanged += phase => WindowTitle.Set($"Marble Rush · Simulator · Race {_cycle.RaceNumber} · {phase}");
             _cycle.Start();
+        }
+
+        void CreatePresentation(Roster roster, RaceDirector director)
+        {
+            var stringSource = Resources.Load<TextAsset>(StringTablePath);
+            if (stringSource == null)
+                Debug.LogError($"[Bootstrap] String table Resources/{StringTablePath} is missing.", this);
+            StringTable strings = StringTable.Parse(stringSource != null ? stringSource.text : string.Empty);
+
+            Camera camera = Camera.main;
+            Canvas canvas = Ui.CreateCanvas("Stream Overlay", camera);
+            RectTransform root = (RectTransform)canvas.transform;
+            RectTransform labelLayer = Ui.Panel(root, "Name Labels", Vector2.zero, Vector2.one);
+            RectTransform screens = Ui.Panel(root, "Screens", Vector2.zero, Vector2.one);
+
+            var identities = new MarbleIdentities(strings, TMP_Settings.defaultFontAsset);
+            if (director != null)
+            {
+                gameObject.AddComponent<MarbleIdentityView>().Bind(_cycle, director, identities, camera, labelLayer);
+                gameObject.AddComponent<RaceAudio>().Bind(_cycle, director);
+            }
+            gameObject.AddComponent<StreamOverlay>().Bind(_cycle, roster, director, strings, identities, screens);
         }
 
         RaceDirector CreateRaceDirector(Roster roster)

@@ -27,8 +27,20 @@ The phase that shows the finishing order and podium of the race that just ended.
 _Avoid_: Leaderboard (reserved for anything that spans many races), scoreboard
 
 **Track**:
-The course that marbles roll down, from the start gate to the finish line. It fits the full portrait frame.
+The 3D course that marbles roll down, from the start gate to the Finish Line.
 _Avoid_: Level, map, course
+
+**Leaders**:
+The top 3 marbles in the current race, ranked by Progress (or finishing order once they finish).
+_Avoid_: Top three, front runners
+
+**Follow Camera**:
+The automatic camera that moves smoothly to keep the Leaders in frame during the Race.
+_Avoid_: Chase cam, tracking camera
+
+**Cinematic Shot**:
+An automatic, wide-angle point of view on the Track, used for dramatic views of the race.
+_Avoid_: Cutscene, replay, POV cam
 
 **Start Slot**:
 One of the positions behind the start gate where a marble waits for the Race to begin. Slots are assigned randomly each race.
@@ -43,7 +55,7 @@ A small random push that frees a stuck marble. A marble can get only a limited n
 _Avoid_: Kick, boost (a boost would imply an advantage)
 
 **Progress**:
-How far down the Track a marble has reached. It ranks marbles that did not finish.
+How far along the Track's path a marble has reached. It ranks marbles that did not finish, and decides the Leaders.
 _Avoid_: Distance, checkpoint
 
 **DNF**:

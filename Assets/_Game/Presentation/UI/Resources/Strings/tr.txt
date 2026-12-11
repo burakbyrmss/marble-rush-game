@@ -1,0 +1,24 @@
+# Marble Rush on-screen text (Turkish). Format: key = value
+# Values may use TextMeshPro rich text (<b>, <color>) and {0}, {1} placeholders.
+
+# Lobby (requirements §1, §2)
+lobby.prompt = Yarışa katılmak için <b>katıl</b> yaz
+lobby.startsIn = Yarış {0} sn sonra
+lobby.players = {0}/{1} yarışçı
+lobby.waiting = Yarışçı bekleniyor…
+
+# Countdown
+countdown.go = BAŞLA!
+
+# Results (requirements §11)
+results.title = SONUÇLAR
+results.summary = {0} yarışçı · {1} bitiremedi
+results.dnf = bitiremedi
+results.houseWins = Ev kazandı!
+
+# House Marbles (requirements §5)
+house.label = EV {0}
+
+# Pending Joins (requirements §1)
+join.pending = {0} sonraki yarışta
+join.pendingMore = +{0} kişi sonraki yarışta

@@ -1,3 +1,4 @@
+using System;
 using MarbleRush.Features.Players;
 using UnityEngine;
 
@@ -14,6 +15,9 @@ namespace MarbleRush.Features.Marbles
         SphereCollider _collider;
         StuckDetector _stuck;
 
+        /// <summary>Raised on every collision with the impact speed (for sound). Never changes physics.</summary>
+        public event Action<Marble, float> Impacted;
+
         public RaceEntrant Entrant { get; private set; }
         public int FinishOrder { get; private set; }
         public bool IsFinished => FinishOrder > 0;
@@ -21,6 +25,7 @@ namespace MarbleRush.Features.Marbles
         public int NudgesGiven => _stuck.NudgesGiven;
         public Rigidbody Body => _body;
         public SphereCollider Collider => _collider;
+        public Renderer Renderer { get; private set; }
         public Vector2 Position => _body.position;
 
         /// <summary>Called once by the pool, right after the marble is created.</summary>
@@ -28,6 +33,7 @@ namespace MarbleRush.Features.Marbles
         {
             _body = GetComponent<Rigidbody>();
             _collider = GetComponent<SphereCollider>();
+            Renderer = GetComponent<Renderer>();
             MarblePhysics.Apply(_body, _collider);
             _stuck = new StuckDetector(stuckRules);
             Park();
@@ -81,6 +87,8 @@ namespace MarbleRush.Features.Marbles
         public bool NeedsNudge(float raceTime) => _stuck.Update(raceTime, Position);
 
         public void Nudge(Vector2 impulse) => _body.AddForce(impulse, ForceMode.Impulse);
+
+        void OnCollisionEnter(Collision collision) => Impacted?.Invoke(this, collision.relativeVelocity.magnitude);
 
         /// <summary>Hides the marble and frees it for the next race.</summary>
         public void Park()

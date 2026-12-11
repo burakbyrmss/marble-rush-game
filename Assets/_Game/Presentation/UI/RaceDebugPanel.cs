@@ -12,7 +12,7 @@ namespace MarbleRush.Presentation
     /// <summary>
     /// Developer overlay: phase, timer, seats, Pending Joins, recent join outcomes, race progress and results.
     /// Drawn with IMGUI, which needs no scene setup. Developer tooling only: English, not in the string table.
-    /// F2 hides it; F ends the Race phase early.
+    /// F2 shows or hides it; F ends the Race phase early.
     /// </summary>
     public sealed class RaceDebugPanel : MonoBehaviour
     {
@@ -25,7 +25,7 @@ namespace MarbleRush.Presentation
         Roster _roster;
         RaceDirector _director;
         string _help = string.Empty;
-        bool _visible = true;
+        bool _visible; // Hidden by default now that the stream overlay exists; F2 shows it.
         GUIStyle _style;
 
         /// <param name="director">May be null when the Track is missing; race details are then hidden.</param>

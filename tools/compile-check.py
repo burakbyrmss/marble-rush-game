@@ -72,6 +72,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--unity", default=f"C:/Program Files/Unity/Hub/Editor/{unity_version()}/Editor")
     parser.add_argument("--out", help="Keep the compiled DLLs in this folder instead of a temporary one.")
+    parser.add_argument("--define", action="append", default=[],
+                        help="Extra preprocessor symbol, e.g. UNITY_STANDALONE_WIN to check Windows-only code. Repeatable.")
     args = parser.parse_args()
 
     data = os.path.join(args.unity, "Data")
@@ -119,6 +121,8 @@ def main():
         output = os.path.join(out_dir, name + ".dll")
         rsp = os.path.join(out_dir, name + ".rsp")
         lines = ["-nologo", "-nostdlib", "-t:library", "-langversion:9", "-warn:4", "-nowarn:0649", f'-out:"{output}"']
+        if args.define:
+            lines.append("-define:" + ";".join(args.define))
         lines += [f'-r:"{r}"' for r in refs] + [f'"{s}"' for s in sources]
         with open(rsp, "w", encoding="utf-8") as f:
             f.write("\n".join(lines))
