@@ -133,7 +133,7 @@ namespace MarbleRush.Presentation
             if (_pendingNotes.Count < PendingNoteLines)
             {
                 string label = _identities.LabelOf(RaceEntrant.ForPlayer(viewer));
-                _pendingNotes.Enqueue((_strings.Format(TextKeys.PendingJoin, Escape(label)), Time.time));
+                _pendingNotes.Enqueue((_strings.Format(TextKeys.PendingJoin, Ui.NoParse(label)), Time.time));
             }
             else
             {
@@ -232,9 +232,6 @@ namespace MarbleRush.Presentation
         string PodiumLine(RankedEntrant line) => $"<size=160%><b>{line.Place}</b></size>\n{Colored(line.Entrant)}";
 
         string Colored(RaceEntrant entrant) =>
-            $"<color=#{ColorUtility.ToHtmlStringRGB(_identities.ColorOf(entrant))}>{Escape(_identities.LabelOf(entrant))}</color>";
-
-        /// <summary>Viewer names must not be able to inject TextMeshPro rich-text tags.</summary>
-        static string Escape(string text) => "<noparse>" + text.Replace("</noparse>", "") + "</noparse>";
+            $"<color=#{ColorUtility.ToHtmlStringRGB(_identities.ColorOf(entrant))}>{Ui.NoParse(_identities.LabelOf(entrant))}</color>";
     }
 }

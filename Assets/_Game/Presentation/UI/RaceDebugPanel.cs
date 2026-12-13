@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Text;
 using MarbleRush.Core.Events;
+using MarbleRush.Features.Cosmetics;
 using MarbleRush.Features.Marbles;
 using MarbleRush.Features.Players;
 using MarbleRush.Features.Racing;
@@ -12,7 +13,7 @@ namespace MarbleRush.Presentation
     /// <summary>
     /// Developer overlay: phase, timer, seats, Pending Joins, recent join outcomes, race progress and results.
     /// Drawn with IMGUI, which needs no scene setup. Developer tooling only: English, not in the string table.
-    /// F2 shows or hides it; F ends the Race phase early.
+    /// F2 shows or hides it; F ends the Race phase early; T toggles Gift Join.
     /// </summary>
     public sealed class RaceDebugPanel : MonoBehaviour
     {
@@ -24,13 +25,15 @@ namespace MarbleRush.Presentation
         RaceCycle _cycle;
         Roster _roster;
         RaceDirector _director;
+        GiftRouter _gifts;
         string _help = string.Empty;
         bool _visible; // Hidden by default now that the stream overlay exists; F2 shows it.
         GUIStyle _style;
 
         /// <param name="director">May be null when the Track is missing; race details are then hidden.</param>
-        public void Bind(RaceCycle cycle, Roster roster, RaceDirector director, string extraHelp)
+        public void Bind(RaceCycle cycle, Roster roster, RaceDirector director, GiftRouter gifts, string extraHelp)
         {
+            _gifts = gifts;
             _cycle = cycle;
             _roster = roster;
             _director = director;
@@ -64,6 +67,7 @@ namespace MarbleRush.Presentation
 
             if (keyboard.f2Key.wasPressedThisFrame) _visible = !_visible;
             if (keyboard.fKey.wasPressedThisFrame) _cycle.FinishRace();
+            if (keyboard.tKey.wasPressedThisFrame && _gifts != null) _gifts.GiftJoinEnabled = !_gifts.GiftJoinEnabled;
         }
 
         void OnGUI()
@@ -82,7 +86,7 @@ namespace MarbleRush.Presentation
         {
             _text.Clear();
             _text.AppendLine($"RACE #{_cycle.RaceNumber}   {_cycle.Phase}   {Mathf.Max(0f, _cycle.TimeRemaining):0.0}s");
-            _text.AppendLine($"Lobby open: {_roster.IsLobbyOpen}");
+            _text.AppendLine($"Lobby open: {_roster.IsLobbyOpen}   Gift Join: {(_gifts != null && _gifts.GiftJoinEnabled ? "ON" : "off")}");
             _text.AppendLine($"Seated: {_roster.Seated.Count}/{_roster.Rules.PlayerCap}   Pending: {_roster.Pending.Count}");
             AppendRace();
             _text.AppendLine();
@@ -112,6 +116,7 @@ namespace MarbleRush.Presentation
             _text.AppendLine(_help);
             _text.AppendLine("F: finish race now   F2: hide panel");
             _text.AppendLine("C: next camera (until the next phase)");
+            _text.AppendLine("T: toggle Gift Join (until restart)");
             return _text.ToString();
         }
 

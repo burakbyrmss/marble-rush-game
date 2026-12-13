@@ -68,6 +68,11 @@ namespace MarbleRush.Features.Players
 
         public bool HasPlayers => _seated.Count > 0;
 
+        /// <summary>Seated for the upcoming race (Lobby) or the race being run or just finished.</summary>
+        public bool IsSeated(string userId) => _seatedIds.Contains(userId);
+
+        public bool IsPending(string userId) => _pendingIds.Contains(userId);
+
         public JoinOutcome RequestJoin(Viewer viewer)
         {
             if (viewer == null) throw new ArgumentNullException(nameof(viewer));

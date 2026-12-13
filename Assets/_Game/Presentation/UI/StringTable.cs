@@ -68,11 +68,17 @@ namespace MarbleRush.Presentation
         public const string HouseLabel = "house.label";
         public const string PendingJoin = "join.pending";
         public const string PendingJoinMore = "join.pendingMore";
+        public const string GiftThanks = "gift.thanks";
+        public const string GiftMore = "gift.more";
+        public const string GiftCelebrationTitle = "gift.celebrationTitle";
+        public const string GiftCelebrationLine = "gift.celebrationLine";
+        public const string GiftCallout = "gift.callout";
 
         public static readonly string[] All =
         {
             LobbyPrompt, LobbyStartsIn, LobbyPlayers, LobbyWaiting, CountdownGo, ResultsTitle, ResultsSummary,
             ResultsDnf, ResultsHouseWins, HouseLabel, PendingJoin, PendingJoinMore,
+            GiftThanks, GiftMore, GiftCelebrationTitle, GiftCelebrationLine, GiftCallout,
         };
     }
 }

@@ -22,3 +22,10 @@ house.label = EV {0}
 # Pending Joins (requirements §1)
 join.pending = {0} sonraki yarışta
 join.pendingMore = +{0} kişi sonraki yarışta
+
+# Gifts (requirements §9). {0} = viewer name, {1} = gift name, {2} = count
+gift.thanks = Teşekkürler {0}!  {1} ×{2}
+gift.more = +{0} hediye daha
+gift.celebrationTitle = {0}
+gift.celebrationLine = {1} ×{2} için çok teşekkürler!
+gift.callout = {0} parlıyor!

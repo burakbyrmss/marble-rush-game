@@ -4,9 +4,28 @@ using MarbleRush.Core.Events;
 
 namespace MarbleRush.Integrations
 {
+    /// <summary>A gift the Simulator can send. Coin values mirror TikTok's spread of cheap and expensive gifts.</summary>
+    public readonly struct SimulatedGift
+    {
+        public SimulatedGift(string id, string name, int coins)
+        {
+            Id = id;
+            Name = name;
+            Coins = coins;
+        }
+
+        public string Id { get; }
+        public string Name { get; }
+        public int Coins { get; }
+
+        public static readonly SimulatedGift Rose = new SimulatedGift("sim-rose", "Gül", 1);
+        public static readonly SimulatedGift Heart = new SimulatedGift("sim-heart", "Kalp", 5);
+        public static readonly SimulatedGift Crown = new SimulatedGift("sim-crown", "Taç", 100);
+    }
+
     /// <summary>
-    /// The development Event Source (requirements §8): produces fake Viewers and their chat, including
-    /// timed bursts for load testing. Time only moves through <see cref="Tick"/>.
+    /// The development Event Source (requirements §8): produces fake Viewers, their chat and their gifts, including
+    /// timed bursts for load testing and Gift Streaks spread over time. Time only moves through <see cref="Tick"/>.
     /// </summary>
     public sealed class Simulator : ILiveEventSource
     {
@@ -29,6 +48,18 @@ namespace MarbleRush.Integrations
         float _burstSecondsLeft;
         int _burstJoinsLeft;
         double _burstCarry;
+        readonly List<StreakRun> _streaks = new List<StreakRun>();
+
+        /// <summary>A streak being sent one gift at a time.</summary>
+        sealed class StreakRun
+        {
+            public Viewer Viewer;
+            public SimulatedGift Gift;
+            public int Total;
+            public int Sent;
+            public float Interval;
+            public float UntilNext;
+        }
 
         public Simulator(int seed = 0)
         {
@@ -36,6 +67,10 @@ namespace MarbleRush.Integrations
         }
 
         public event Action<ChatReceived> ChatReceived;
+        public event Action<GiftReceived> GiftReceived;
+
+        /// <summary>Gift Streaks still being sent.</summary>
+        public int StreaksRunning => _streaks.Count;
 
         /// <summary>Viewers created so far.</summary>
         public IReadOnlyList<Viewer> Viewers => _viewers;
@@ -54,6 +89,42 @@ namespace MarbleRush.Integrations
         }
 
         public void SendChat(Viewer viewer, string text) => ChatReceived?.Invoke(new ChatReceived(viewer, text));
+
+        public void SendGift(Viewer viewer, SimulatedGift gift, int repeatCount, bool streakEnded) =>
+            GiftReceived?.Invoke(new GiftReceived(viewer, gift.Id, gift.Name, gift.Coins, repeatCount, streakEnded));
+
+        /// <summary>One gift that cannot streak: a single event, already ended.</summary>
+        public void SendSingleGift(Viewer viewer, SimulatedGift gift) => SendGift(viewer, gift, 1, streakEnded: true);
+
+        /// <summary>
+        /// Sends a Gift Streak the way TikTok reports one: the first gift now, then one every
+        /// <paramref name="seconds"/>/<paramref name="count"/> with a growing count, the last one marked ended.
+        /// </summary>
+        public void StartGiftStreak(Viewer viewer, SimulatedGift gift, int count, float seconds)
+        {
+            if (viewer == null) throw new ArgumentNullException(nameof(viewer));
+            if (count < 1) throw new ArgumentOutOfRangeException(nameof(count));
+            if (seconds < 0f) throw new ArgumentOutOfRangeException(nameof(seconds));
+
+            var run = new StreakRun { Viewer = viewer, Gift = gift, Total = count, Interval = count > 1 ? seconds / (count - 1) : 0f };
+            SendNextInStreak(run);
+            if (run.Sent < run.Total)
+                _streaks.Add(run);
+        }
+
+        /// <summary>Each of <paramref name="viewers"/> new Viewers sends one single gift, all at once (banner spam test).</summary>
+        public void GiftsFromNewViewers(int viewers, SimulatedGift gift)
+        {
+            for (int i = 0; i < viewers; i++)
+                SendSingleGift(CreateViewer(), gift);
+        }
+
+        void SendNextInStreak(StreakRun run)
+        {
+            run.Sent++;
+            run.UntilNext = run.Interval;
+            SendGift(run.Viewer, run.Gift, run.Sent, streakEnded: run.Sent == run.Total);
+        }
 
         /// <summary>Creates <paramref name="count"/> new Viewers who each send a Join Command right away.</summary>
         public void JoinNewViewers(int count)
@@ -87,7 +158,11 @@ namespace MarbleRush.Integrations
 
         public void Tick(float deltaSeconds)
         {
-            if (_burstJoinsLeft == 0 || deltaSeconds <= 0f)
+            if (deltaSeconds <= 0f)
+                return;
+
+            TickStreaks(deltaSeconds);
+            if (_burstJoinsLeft == 0)
                 return;
 
             float step = Math.Min(deltaSeconds, _burstSecondsLeft);
@@ -98,6 +173,23 @@ namespace MarbleRush.Integrations
             _burstCarry -= due;
             _burstJoinsLeft -= due;
             JoinNewViewers(due);
+        }
+
+        void TickStreaks(float deltaSeconds)
+        {
+            for (int i = _streaks.Count - 1; i >= 0; i--)
+            {
+                StreakRun run = _streaks[i];
+                run.UntilNext -= deltaSeconds;
+                while (run.UntilNext <= 0f && run.Sent < run.Total)
+                {
+                    float carry = run.UntilNext;
+                    SendNextInStreak(run);
+                    run.UntilNext += carry;
+                }
+                if (run.Sent == run.Total)
+                    _streaks.RemoveAt(i);
+            }
         }
 
         void SendJoin(Viewer viewer) => SendChat(viewer, JoinVariants[_random.Next(JoinVariants.Length)]);
