@@ -153,7 +153,7 @@ Gifts never change physics, Start Slots or results.
 - House Marbles appear in the order but are visibly marked. If a House Marble wins, the Podium reads "Ev kazandı!" ("House wins!"). The 🏠 is left out because color emoji are out of MVP scope (§4).
 
 **Leaderboard:**
-- Counts **wins** and **podium finishes** per viewer, keyed by `userId`.
+- Counts **wins** and **podium finishes** per viewer, keyed by `userId`. A win is also a podium finish. Only marbles that crossed the Finish Line count: if every marble is DNF, nobody wins.
 - Each entry stores only `userId`, the latest Name Label, and the two counts.
 - Saved to a local JSON file, so it survives app restarts.
 - The streamer can reset it from the settings.
@@ -167,7 +167,11 @@ Gifts never change physics, Start Slots or results.
 - **Window:** resizable. The default size is 608×1080, which fits a 1080p monitor. The 9:16 frame is enforced inside the window: if the window has any other shape, the frame stays 9:16, centered, with black bars around it. Alt+Enter fullscreen is disabled.
 - **Capture:** the streamer captures the window with Window Capture in OBS or TikTok LIVE Studio. The stream resolution then equals the window's size on screen.
 - **Streamer status:** shown only in the window title, which window capture does not record. Examples: `Marble Rush · LIVE ✓ · Race 14` and `Marble Rush · ⚠ TikFinity DISCONNECTED`. No streamer-only status is drawn inside the game view.
-- **Settings panel:** toggled with `F1` and drawn over the game, so it is visible on stream while open. It holds cycle lengths, Gift Join, the active Event Source and the Leaderboard reset. Changes apply from the next Lobby, and the current Race Cycle continues undisturbed. Settings are saved to a local file and survive restarts.
+- **Settings panel:** toggled with `F1` and drawn over the game, so it is visible on stream while open. It holds cycle lengths, Gift Join, master volume and mute, the Leaderboard reset, and (from the TikFinity milestone) the active Event Source.
+  - Cycle lengths and Gift Join apply from the next Lobby, and the current Race Cycle continues undisturbed. Pending values are shown in yellow.
+  - Volume and mute apply at once, since they never disturb a race.
+  - The Leaderboard reset asks for a second press within 3 s.
+  - Settings are saved to `settings.json` in the app's data folder and survive restarts. The `GameSettings` asset only supplies first-run defaults.
 - **After the MVP:** Spout output, for full-resolution capture in OBS whatever the window size.
 
 ## 12a. Language

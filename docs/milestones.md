@@ -65,13 +65,14 @@ Replaces M2's flat board, which locked marbles to a plane, with a true 3D course
 
 ## M5: Leaderboard + settings
 - The local Leaderboard store and its Lobby display (§11).
-- The F1 settings panel, with changes applied from the next Lobby (§12), including master volume and mute (§12b).
+- The F1 settings panel, with changes applied from the next Lobby (§12), including master volume and mute (§12b). The Event Source choice joins the panel in M6.
 
 **Verify:** wins persist across app restarts, the reset works, and settings changes take effect at the next Lobby.
 
 ## M6: TikFinity + release
 - The TikFinity Event Source with reconnect (§8). This needs the WebSocket details captured from TikFinity first.
-- A Windows build, with `GameSettings` restored to the spec defaults (§1, §3). Development uses shorter phases.
+- The Event Source choice (Simulator / TikFinity) in the F1 panel (§8, §12).
+- A Windows build, with `GameSettings` restored to the spec defaults (§1, §3). Development uses shorter phases. A development `settings.json` overrides the asset, so delete it (or use the F1 panel) before checking the defaults.
 - A streamer setup guide: window capture, application audio capture, TikFinity.
 
 **Verify:** a real `katıl` sent from a phone on a test stream puts a marble in the race, and pulling the TikFinity connection shows the disconnected status, then recovers.

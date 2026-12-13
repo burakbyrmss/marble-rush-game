@@ -1,7 +1,9 @@
 using System;
+using System.IO;
 using MarbleRush.Core.Configuration;
 using MarbleRush.Core.Events;
 using MarbleRush.Features.Cosmetics;
+using MarbleRush.Features.Leaderboard;
 using MarbleRush.Features.Marbles;
 using MarbleRush.Features.Players;
 using MarbleRush.Features.Racing;
@@ -38,6 +40,7 @@ namespace MarbleRush.Bootstrap
         RaceCycle _cycle;
         JoinCommandHandler _joinCommands;
         GiftRouter _gifts;
+        SettingsService _settings;
 
         void Awake()
         {
@@ -53,19 +56,27 @@ namespace MarbleRush.Bootstrap
                 settings = ScriptableObject.CreateInstance<GameSettings>();
             }
 
+            // Local files live in the per-user app data folder (%USERPROFILE%/AppData/LocalLow/<company>/<product>).
+            string settingsPath = Path.Combine(Application.persistentDataPath, "settings.json");
+            StreamerSettings saved = JsonFile.TryLoad(settingsPath, out StreamerSettings loaded) ? loaded : StreamerSettings.FromDefaults(settings);
+
             var roster = new Roster(new FieldRules(settings.PlayerCap, settings.MinimumField));
-            _cycle = new RaceCycle(
-                new RaceCycleTimings(settings.LobbySeconds, settings.CountdownSeconds, settings.RaceTimeLimitSeconds, settings.ResultsSeconds),
-                roster);
+            _cycle = new RaceCycle(SettingsService.TimingsOf(saved), roster);
+            _settings = new SettingsService(saved, _cycle, edited => JsonFile.Save(settingsPath, edited));
+            _settings.Edited += ApplyAudio;
+            ApplyAudio(_settings.Draft);
 
             // The Simulator is the only Event Source until TikFinity arrives in M6.
             _simulator = new Simulator();
             _joinCommands = new JoinCommandHandler(_simulator, roster);
             _gifts = new GiftRouter(_simulator, roster, _cycle,
-                new GiftTierRules(settings.GiftMediumFromCoins, settings.GiftLargeFromCoins), settings.GiftJoin);
+                new GiftTierRules(settings.GiftMediumFromCoins, settings.GiftLargeFromCoins), _settings.Current.GiftJoin);
+            _settings.Applied += applied => _gifts.GiftJoinEnabled = applied.GiftJoin;
+
+            var leaderboard = new Leaderboard(new JsonFileLeaderboardStore(Path.Combine(Application.persistentDataPath, "leaderboard.json")));
 
             RaceDirector director = CreateRaceDirector(roster);
-            CreatePresentation(roster, director);
+            CreatePresentation(roster, director, leaderboard);
 
             gameObject.AddComponent<SimulatorHotkeys>().Bind(_simulator, () => PickRacer(roster));
             gameObject.AddComponent<RaceDebugPanel>().Bind(_cycle, roster, director, _gifts, SimulatorHotkeys.Legend);
@@ -74,7 +85,10 @@ namespace MarbleRush.Bootstrap
             _cycle.Start();
         }
 
-        void CreatePresentation(Roster roster, RaceDirector director)
+        /// <summary>Master volume and mute apply at once (requirements §12b); they never disturb a race.</summary>
+        static void ApplyAudio(StreamerSettings settings) => AudioListener.volume = settings.EffectiveVolume;
+
+        void CreatePresentation(Roster roster, RaceDirector director, Leaderboard leaderboard)
         {
             var stringSource = Resources.Load<TextAsset>(StringTablePath);
             if (stringSource == null)
@@ -93,6 +107,8 @@ namespace MarbleRush.Bootstrap
                 gameObject.AddComponent<MarbleIdentityView>().Bind(_cycle, director, identities, camera, labelLayer);
                 gameObject.AddComponent<RaceAudio>().Bind(_cycle, director);
                 gameObject.AddComponent<MarbleGiftEffects>().Bind(director, _gifts, identities);
+                // Recorded with each Player's current Name Label, as shown on screen (§11).
+                director.RaceRanked += ranking => leaderboard.RecordRace(ranking, identities.LabelOf);
                 if (cameraRig != null)
                     gameObject.AddComponent<CameraDirector>().Bind(_cycle, director, cameraRig);
                 else
@@ -101,6 +117,8 @@ namespace MarbleRush.Bootstrap
             gameObject.AddComponent<StreamOverlay>().Bind(_cycle, roster, director, strings, identities, screens);
             gameObject.AddComponent<GiftOverlay>().Bind(_gifts, strings, identities, root, settings.MaxGiftBanners, settings.GiftBannerSeconds);
             gameObject.AddComponent<GiftAudio>().Bind(_gifts);
+            gameObject.AddComponent<LeaderboardPanel>().Bind(_cycle, leaderboard, strings, screens);
+            gameObject.AddComponent<SettingsPanel>().Bind(_settings, leaderboard, strings, root); // Last: drawn over everything.
         }
 
         RaceDirector CreateRaceDirector(Roster roster)
@@ -147,6 +165,7 @@ namespace MarbleRush.Bootstrap
         {
             _joinCommands?.Dispose();
             _gifts?.Dispose();
+            _settings?.Dispose();
         }
     }
 }

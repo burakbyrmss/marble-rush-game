@@ -45,7 +45,8 @@ namespace MarbleRush.Features.Racing
     /// </summary>
     public sealed class RaceCycle
     {
-        readonly RaceCycleTimings _timings;
+        RaceCycleTimings _timings;
+        RaceCycleTimings? _nextTimings;
         readonly Roster _roster;
         bool _started;
 
@@ -65,6 +66,15 @@ namespace MarbleRush.Features.Racing
 
         /// <summary>Seconds left in the current phase. For the Race phase this counts down to the time limit.</summary>
         public float TimeRemaining { get; private set; }
+
+        /// <summary>The phase lengths in effect for the current Race Cycle.</summary>
+        public RaceCycleTimings Timings => _timings;
+
+        /// <summary>
+        /// New phase lengths, used from the next Lobby on (requirements §12): the race being run is never disturbed.
+        /// A later call before that Lobby replaces an earlier one.
+        /// </summary>
+        public void SetTimingsFromNextLobby(RaceCycleTimings timings) => _nextTimings = timings;
 
         /// <summary>Number of the race being joined (in the Lobby) or run. The first race is 1.</summary>
         public int RaceNumber { get; private set; }
@@ -101,6 +111,7 @@ namespace MarbleRush.Features.Racing
             switch (Phase)
             {
                 case RacePhase.Lobby when !_roster.HasPlayers:
+                    ApplyNextTimings();
                     TimeRemaining = _timings.Lobby + overshoot;
                     LobbyRestarted?.Invoke();
                     break;
@@ -124,6 +135,7 @@ namespace MarbleRush.Features.Racing
             switch (phase)
             {
                 case RacePhase.Lobby:
+                    ApplyNextTimings();
                     RaceNumber++;
                     _roster.OpenLobby();
                     break;
@@ -135,6 +147,13 @@ namespace MarbleRush.Features.Racing
             Phase = phase;
             TimeRemaining = _timings.DurationOf(phase) + overshoot;
             PhaseChanged?.Invoke(phase);
+        }
+
+        void ApplyNextTimings()
+        {
+            if (_nextTimings.HasValue)
+                _timings = _nextTimings.Value;
+            _nextTimings = null;
         }
     }
 }
