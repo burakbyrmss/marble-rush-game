@@ -29,3 +29,28 @@ gift.more = +{0} hediye daha
 gift.celebrationTitle = {0}
 gift.celebrationLine = {1} ×{2} için çok teşekkürler!
 gift.callout = {0} parlıyor!
+
+# Leaderboard in the Lobby (requirements §11)
+leaderboard.title = Bu yayının şampiyonları
+leaderboard.line = {0} galibiyet · {1} podyum
+
+# F1 settings panel (requirements §12, §12b)
+settings.title = AYARLAR
+settings.note = Değişiklikler bir sonraki lobide uygulanır
+settings.pending = Bekleyen değişiklikler var
+settings.lobby = Lobi süresi
+settings.countdown = Geri sayım
+settings.raceLimit = Yarış süre sınırı
+settings.results = Sonuç ekranı
+settings.seconds = {0} sn
+settings.giftJoin = Hediyeyle katılım
+settings.on = Açık
+settings.off = Kapalı
+settings.volume = Ses seviyesi
+settings.percent = %{0}
+settings.sound = Ses
+settings.leaderboard = Liderlik tablosu
+settings.reset = Sıfırla
+settings.resetConfirm = Emin misin?
+settings.resetDone = Sıfırlandı
+settings.close = Kapatmak için F1

@@ -73,12 +73,37 @@ namespace MarbleRush.Presentation
         public const string GiftCelebrationTitle = "gift.celebrationTitle";
         public const string GiftCelebrationLine = "gift.celebrationLine";
         public const string GiftCallout = "gift.callout";
+        public const string LeaderboardTitle = "leaderboard.title";
+        public const string LeaderboardLine = "leaderboard.line";
+        public const string SettingsTitle = "settings.title";
+        public const string SettingsNote = "settings.note";
+        public const string SettingsPending = "settings.pending";
+        public const string SettingsLobby = "settings.lobby";
+        public const string SettingsCountdown = "settings.countdown";
+        public const string SettingsRaceLimit = "settings.raceLimit";
+        public const string SettingsResults = "settings.results";
+        public const string SettingsSeconds = "settings.seconds";
+        public const string SettingsGiftJoin = "settings.giftJoin";
+        public const string SettingsOn = "settings.on";
+        public const string SettingsOff = "settings.off";
+        public const string SettingsVolume = "settings.volume";
+        public const string SettingsPercent = "settings.percent";
+        public const string SettingsSound = "settings.sound";
+        public const string SettingsLeaderboard = "settings.leaderboard";
+        public const string SettingsReset = "settings.reset";
+        public const string SettingsResetConfirm = "settings.resetConfirm";
+        public const string SettingsResetDone = "settings.resetDone";
+        public const string SettingsClose = "settings.close";
 
         public static readonly string[] All =
         {
             LobbyPrompt, LobbyStartsIn, LobbyPlayers, LobbyWaiting, CountdownGo, ResultsTitle, ResultsSummary,
             ResultsDnf, ResultsHouseWins, HouseLabel, PendingJoin, PendingJoinMore,
             GiftThanks, GiftMore, GiftCelebrationTitle, GiftCelebrationLine, GiftCallout,
+            LeaderboardTitle, LeaderboardLine, SettingsTitle, SettingsNote, SettingsPending, SettingsLobby,
+            SettingsCountdown, SettingsRaceLimit, SettingsResults, SettingsSeconds, SettingsGiftJoin, SettingsOn,
+            SettingsOff, SettingsVolume, SettingsPercent, SettingsSound, SettingsLeaderboard, SettingsReset,
+            SettingsResetConfirm, SettingsResetDone, SettingsClose,
         };
     }
 }

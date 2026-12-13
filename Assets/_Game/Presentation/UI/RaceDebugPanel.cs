@@ -13,7 +13,7 @@ namespace MarbleRush.Presentation
     /// <summary>
     /// Developer overlay: phase, timer, seats, Pending Joins, recent join outcomes, race progress and results.
     /// Drawn with IMGUI, which needs no scene setup. Developer tooling only: English, not in the string table.
-    /// F2 shows or hides it; F ends the Race phase early; T toggles Gift Join.
+    /// F2 shows or hides it; F ends the Race phase early.
     /// </summary>
     public sealed class RaceDebugPanel : MonoBehaviour
     {
@@ -67,7 +67,6 @@ namespace MarbleRush.Presentation
 
             if (keyboard.f2Key.wasPressedThisFrame) _visible = !_visible;
             if (keyboard.fKey.wasPressedThisFrame) _cycle.FinishRace();
-            if (keyboard.tKey.wasPressedThisFrame && _gifts != null) _gifts.GiftJoinEnabled = !_gifts.GiftJoinEnabled;
         }
 
         void OnGUI()
@@ -116,7 +115,7 @@ namespace MarbleRush.Presentation
             _text.AppendLine(_help);
             _text.AppendLine("F: finish race now   F2: hide panel");
             _text.AppendLine("C: next camera (until the next phase)");
-            _text.AppendLine("T: toggle Gift Join (until restart)");
+            _text.AppendLine("F1: settings (Gift Join, cycle lengths, volume)");
             return _text.ToString();
         }
 
