@@ -10,6 +10,9 @@ namespace MarbleRush.Tests.EditMode
         sealed class FakeSource : ILiveEventSource
         {
             public event Action<ChatReceived> ChatReceived;
+#pragma warning disable CS0067 // Join Commands come only from chat.
+            public event Action<GiftReceived> GiftReceived;
+#pragma warning restore CS0067
             public void Say(Viewer viewer, string text) => ChatReceived?.Invoke(new ChatReceived(viewer, text));
             public bool HasListeners => ChatReceived != null;
         }

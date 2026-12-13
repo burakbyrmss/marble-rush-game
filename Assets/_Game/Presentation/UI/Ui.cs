@@ -46,6 +46,9 @@ namespace MarbleRush.Presentation
             return rect;
         }
 
+        /// <summary>Wraps viewer-supplied text so it can never inject TextMeshPro rich-text tags.</summary>
+        public static string NoParse(string text) => "<noparse>" + (text ?? string.Empty).Replace("</noparse>", "") + "</noparse>";
+
         public static TextMeshProUGUI Text(Transform parent, string name, float fontSize, TextAlignmentOptions alignment,
             Vector2 anchorMin, Vector2 anchorMax, bool outline = true)
         {

@@ -112,7 +112,7 @@ namespace MarbleRush.Presentation
             return source;
         }
 
-        static AudioClip Clip(string name, float[] samples)
+        internal static AudioClip Clip(string name, float[] samples)
         {
             AudioClip clip = AudioClip.Create(name, samples.Length, 1, SfxSynth.SampleRate, false);
             clip.SetData(samples, 0);

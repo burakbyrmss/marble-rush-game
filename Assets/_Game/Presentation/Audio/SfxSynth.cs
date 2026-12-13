@@ -37,6 +37,31 @@ namespace MarbleRush.Presentation
             return Concat(c5, e5, g5, chord);
         }
 
+        /// <summary>Small gift: two quick high notes.</summary>
+        public static float[] GiftSmall() => Concat(
+            Tone(new[] { 1568f, 3136f }, 0.09f, 10f, 0.25f),
+            Tone(new[] { 2093f, 4186f }, 0.35f, 9f, 0.25f));
+
+        /// <summary>Medium gift: a bright rising arpeggio.</summary>
+        public static float[] GiftMedium() => Concat(
+            Tone(new[] { 1046.5f, 2093f }, 0.08f, 6f, 0.3f),
+            Tone(new[] { 1318.5f, 2637f }, 0.08f, 6f, 0.3f),
+            Tone(new[] { 1568f, 3136f }, 0.08f, 6f, 0.3f),
+            Tone(new[] { 2093f, 4186f }, 0.5f, 6f, 0.3f));
+
+        /// <summary>Large gift: a fanfare-like run into a held, shimmering chord.</summary>
+        public static float[] GiftLarge()
+        {
+            float[] run = Concat(
+                Tone(new[] { 523.25f, 1046.5f }, 0.1f, 4f, 0.35f),
+                Tone(new[] { 659.25f, 1318.5f }, 0.1f, 4f, 0.35f),
+                Tone(new[] { 783.99f, 1568f }, 0.1f, 4f, 0.35f),
+                Tone(new[] { 1046.5f, 2093f }, 0.1f, 4f, 0.35f));
+            float[] chord = Tone(new[] { 523.25f, 783.99f, 1046.5f, 1318.5f, 2093f }, 1.4f, 2.2f, 0.32f);
+            float[] shimmer = Tone(new[] { 3136f, 4186f, 5274f }, 1.2f, 3.5f, 0.08f);
+            return Concat(run, Mix(chord, shimmer));
+        }
+
         /// <summary>Sum of sine partials with a 5 ms attack and an exponential decay.</summary>
         public static float[] Tone(float[] frequencies, float seconds, float decayPerSecond, float amplitude)
         {

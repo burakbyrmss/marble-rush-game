@@ -119,6 +119,10 @@ A chat message counts as the **Join Command** when, after normalizing, the whole
 Gifts never change physics, Start Slots or results.
 
 - **Gift streaks:** a repeated-gift streak counts as one gift. Its value is the total coins across the streak.
+  - A streak ends when the Event Source marks it ended, or after 3 s with no new gift in it, in case the end message is lost.
+  - For a Player in the current race, the marble effect starts with the first gift and upgrades live as the streak's total crosses a tier, e.g. a rose streak goes from sparkle to trail at 10 coins.
+  - For anyone else, the banner or celebration appears once the streak ends, sized by its final total.
+  - Whether the sender is racing is decided when the streak starts, after Gift Join (§10) has had its chance to seat them. During Results nobody is racing, so the last race's Players count as spectators.
 - **Gift Tier**, set by that total:
 
 | Tier | Coins | Sender is a Player in the current race | Sender is not racing |
@@ -128,7 +132,8 @@ Gifts never change physics, Start Slots or results.
 | Large | 100+ | Aura + trail + short spotlight callout | Full-screen celebration (3 s) |
 
 - **Duration:** effects last until the end of the current race. A Player who gifts during the Lobby shows the effect at the start line, and it lasts through that race. Nothing carries over between races.
-- **Banner queue:** at most a few banners show at once. Any extra are merged into a "+N more gifts" banner.
+- **Banner queue:** at most a few banners show at once (3 by default, 4 s each). Any extra are merged into a "+N more gifts" banner, which stays up until 4 s after the latest merged gift.
+- A Large gift from a spectator while a celebration is already on screen shows as a banner with confetti instead, so celebrations never queue up.
 - Tier limits and effects live in a settings asset (ScriptableObject).
 - Gift-specific effects (e.g. a unique effect per gift) come after the MVP.
 

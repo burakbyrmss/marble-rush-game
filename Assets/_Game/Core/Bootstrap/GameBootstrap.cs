@@ -1,5 +1,7 @@
 using System;
 using MarbleRush.Core.Configuration;
+using MarbleRush.Core.Events;
+using MarbleRush.Features.Cosmetics;
 using MarbleRush.Features.Marbles;
 using MarbleRush.Features.Players;
 using MarbleRush.Features.Racing;
@@ -35,6 +37,7 @@ namespace MarbleRush.Bootstrap
         Simulator _simulator;
         RaceCycle _cycle;
         JoinCommandHandler _joinCommands;
+        GiftRouter _gifts;
 
         void Awake()
         {
@@ -58,12 +61,14 @@ namespace MarbleRush.Bootstrap
             // The Simulator is the only Event Source until TikFinity arrives in M6.
             _simulator = new Simulator();
             _joinCommands = new JoinCommandHandler(_simulator, roster);
+            _gifts = new GiftRouter(_simulator, roster, _cycle,
+                new GiftTierRules(settings.GiftMediumFromCoins, settings.GiftLargeFromCoins), settings.GiftJoin);
 
             RaceDirector director = CreateRaceDirector(roster);
             CreatePresentation(roster, director);
 
-            gameObject.AddComponent<SimulatorHotkeys>().Bind(_simulator);
-            gameObject.AddComponent<RaceDebugPanel>().Bind(_cycle, roster, director, SimulatorHotkeys.Legend);
+            gameObject.AddComponent<SimulatorHotkeys>().Bind(_simulator, () => PickRacer(roster));
+            gameObject.AddComponent<RaceDebugPanel>().Bind(_cycle, roster, director, _gifts, SimulatorHotkeys.Legend);
 
             _cycle.PhaseChanged += phase => WindowTitle.Set($"Marble Rush · Simulator · Race {_cycle.RaceNumber} · {phase}");
             _cycle.Start();
@@ -87,12 +92,15 @@ namespace MarbleRush.Bootstrap
             {
                 gameObject.AddComponent<MarbleIdentityView>().Bind(_cycle, director, identities, camera, labelLayer);
                 gameObject.AddComponent<RaceAudio>().Bind(_cycle, director);
+                gameObject.AddComponent<MarbleGiftEffects>().Bind(director, _gifts, identities);
                 if (cameraRig != null)
                     gameObject.AddComponent<CameraDirector>().Bind(_cycle, director, cameraRig);
                 else
                     Debug.LogError("[Bootstrap] Camera rig not assigned. Run Marble Rush > Build Track.", this);
             }
             gameObject.AddComponent<StreamOverlay>().Bind(_cycle, roster, director, strings, identities, screens);
+            gameObject.AddComponent<GiftOverlay>().Bind(_gifts, strings, identities, root, settings.MaxGiftBanners, settings.GiftBannerSeconds);
+            gameObject.AddComponent<GiftAudio>().Bind(_gifts);
         }
 
         RaceDirector CreateRaceDirector(Roster roster)
@@ -119,13 +127,26 @@ namespace MarbleRush.Bootstrap
             return director;
         }
 
+        /// <summary>A random Player of the current race, for Simulator gifts; null when nobody is racing.</summary>
+        Viewer PickRacer(Roster roster)
+        {
+            if (_cycle.Phase == RacePhase.Results || roster.Seated.Count == 0)
+                return null;
+            return roster.Seated[UnityEngine.Random.Range(0, roster.Seated.Count)];
+        }
+
         void Update()
         {
             float deltaSeconds = Time.deltaTime;
             _simulator.Tick(deltaSeconds);
+            _gifts.Tick(deltaSeconds);
             _cycle.Tick(deltaSeconds);
         }
 
-        void OnDestroy() => _joinCommands?.Dispose();
+        void OnDestroy()
+        {
+            _joinCommands?.Dispose();
+            _gifts?.Dispose();
+        }
     }
 }
