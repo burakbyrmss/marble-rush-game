@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Text;
 using MarbleRush.Core.Events;
@@ -26,13 +27,19 @@ namespace MarbleRush.Presentation
         Roster _roster;
         RaceDirector _director;
         GiftRouter _gifts;
+        PerformanceReport _performance;
+        Func<string> _sourceStatus;
         string _help = string.Empty;
         bool _visible; // Hidden by default now that the stream overlay exists; F2 shows it.
         GUIStyle _style;
 
         /// <param name="director">May be null when the Track is missing; race details are then hidden.</param>
-        public void Bind(RaceCycle cycle, Roster roster, RaceDirector director, GiftRouter gifts, string extraHelp)
+        /// <param name="sourceStatus">One line about the Event Source (e.g. soak running); may be null.</param>
+        public void Bind(RaceCycle cycle, Roster roster, RaceDirector director, GiftRouter gifts, PerformanceReport performance,
+            Func<string> sourceStatus, string extraHelp)
         {
+            _performance = performance;
+            _sourceStatus = sourceStatus;
             _gifts = gifts;
             _cycle = cycle;
             _roster = roster;
@@ -87,6 +94,11 @@ namespace MarbleRush.Presentation
             _text.AppendLine($"RACE #{_cycle.RaceNumber}   {_cycle.Phase}   {Mathf.Max(0f, _cycle.TimeRemaining):0.0}s");
             _text.AppendLine($"Lobby open: {_roster.IsLobbyOpen}   Gift Join: {(_gifts != null && _gifts.GiftJoinEnabled ? "ON" : "off")}");
             _text.AppendLine($"Seated: {_roster.Seated.Count}/{_roster.Rules.PlayerCap}   Pending: {_roster.Pending.Count}");
+            if (_performance != null)
+                _text.AppendLine(_performance.Summary());
+            string source = _sourceStatus?.Invoke();
+            if (!string.IsNullOrEmpty(source))
+                _text.AppendLine(source);
             AppendRace();
             _text.AppendLine();
 

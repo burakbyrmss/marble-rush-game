@@ -20,7 +20,9 @@ namespace MarbleRush.Integrations
             "H: rose streak x15 over 3 s (small, then medium)\n" +
             "J: large gift (crown, 100 coins)\n" +
             "  G / H / J come from a racing Player; hold Shift for a new spectator\n" +
-            "K: 25 spectators gift at once (banner merge)";
+            "K: 25 spectators gift at once (banner merge)\n" +
+            "Shift+K: gift burst, 100 gifts in 5 s\n" +
+            "S: soak on/off (steady joins, gifts, chat)";
 
         const int StreakLength = 15;
         const float StreakSeconds = 3f;
@@ -55,7 +57,17 @@ namespace MarbleRush.Integrations
             if (keyboard.gKey.wasPressedThisFrame) _simulator.SendSingleGift(Sender(keyboard), SimulatedGift.Rose);
             if (keyboard.hKey.wasPressedThisFrame) _simulator.StartGiftStreak(Sender(keyboard), SimulatedGift.Rose, StreakLength, StreakSeconds);
             if (keyboard.jKey.wasPressedThisFrame) _simulator.SendSingleGift(Sender(keyboard), SimulatedGift.Crown);
-            if (keyboard.kKey.wasPressedThisFrame) _simulator.GiftsFromNewViewers(SpamGifts, SimulatedGift.Heart);
+            if (keyboard.kKey.wasPressedThisFrame)
+            {
+                if (keyboard.shiftKey.isPressed) _simulator.StartGiftBurst(100, 5f);
+                else _simulator.GiftsFromNewViewers(SpamGifts, SimulatedGift.Heart);
+            }
+            if (keyboard.sKey.wasPressedThisFrame)
+            {
+                if (_simulator.IsSoaking) _simulator.StopSoak();
+                else _simulator.StartSoak(SoakRates.Default);
+                Debug.Log($"[Simulator] Soak {(_simulator.IsSoaking ? "started" : "stopped")}");
+            }
         }
 
         /// <summary>A racing Player, or a brand-new viewer (a spectator) when Shift is held or nobody is racing.</summary>

@@ -24,6 +24,29 @@ namespace MarbleRush.Integrations
     }
 
     /// <summary>
+    /// Steady background traffic for the 3-hour soak test (MVP acceptance criteria). Rates are per second.
+    /// Viewers come from a fixed pool, so a long run does not create viewers (and memory) without end.
+    /// </summary>
+    public readonly struct SoakRates
+    {
+        public SoakRates(float joinsPerSecond, float giftsPerSecond, float noisePerSecond, int viewerPool)
+        {
+            JoinsPerSecond = Math.Max(0f, joinsPerSecond);
+            GiftsPerSecond = Math.Max(0f, giftsPerSecond);
+            NoisePerSecond = Math.Max(0f, noisePerSecond);
+            ViewerPool = Math.Max(1, viewerPool);
+        }
+
+        public float JoinsPerSecond { get; }
+        public float GiftsPerSecond { get; }
+        public float NoisePerSecond { get; }
+        public int ViewerPool { get; }
+
+        /// <summary>About 50 joins and 20 gifts per two-minute Race Cycle from 400 regular viewers.</summary>
+        public static SoakRates Default => new SoakRates(0.4f, 0.15f, 0.2f, 400);
+    }
+
+    /// <summary>
     /// The development Event Source (requirements §8): produces fake Viewers, their chat and their gifts, including
     /// timed bursts for load testing and Gift Streaks spread over time. Time only moves through <see cref="Tick"/>.
     /// </summary>
@@ -45,9 +68,43 @@ namespace MarbleRush.Integrations
 
         readonly Random _random;
         readonly List<Viewer> _viewers = new List<Viewer>();
-        float _burstSecondsLeft;
-        int _burstJoinsLeft;
-        double _burstCarry;
+        readonly Spread _joinBurst = new Spread();
+        readonly Spread _giftBurst = new Spread();
+        readonly List<Viewer> _soakViewers = new List<Viewer>();
+        SoakRates? _soak;
+        double _soakJoins, _soakGifts, _soakNoise;
+
+        /// <summary>A number of events spread evenly over a time span.</summary>
+        sealed class Spread
+        {
+            int _left;
+            float _secondsLeft;
+            double _carry;
+
+            public int Left => _left;
+
+            public void Start(int count, float seconds)
+            {
+                _left = count;
+                _secondsLeft = seconds;
+                _carry = 0d;
+            }
+
+            /// <summary>How many events are due after <paramref name="deltaSeconds"/> more seconds.</summary>
+            public int Take(float deltaSeconds)
+            {
+                if (_left == 0)
+                    return 0;
+                float step = Math.Min(deltaSeconds, _secondsLeft);
+                _carry += _left * (double)step / _secondsLeft;
+                _secondsLeft -= step;
+
+                int due = _secondsLeft <= 0f ? _left : Math.Min(_left, (int)_carry);
+                _carry -= due;
+                _left -= due;
+                return due;
+            }
+        }
         readonly List<StreakRun> _streaks = new List<StreakRun>();
 
         /// <summary>A streak being sent one gift at a time.</summary>
@@ -76,7 +133,32 @@ namespace MarbleRush.Integrations
         public IReadOnlyList<Viewer> Viewers => _viewers;
 
         /// <summary>Join Commands still to be sent by the running burst.</summary>
-        public int BurstJoinsRemaining => _burstJoinsLeft;
+        public int BurstJoinsRemaining => _joinBurst.Left;
+
+        /// <summary>Gifts still to be sent by the running gift burst.</summary>
+        public int BurstGiftsRemaining => _giftBurst.Left;
+
+        public bool IsSoaking => _soak.HasValue;
+
+        /// <summary>Starts steady joins, gifts and chat from a fixed pool of regular viewers, until <see cref="StopSoak"/>.</summary>
+        public void StartSoak(SoakRates rates)
+        {
+            _soak = rates;
+            _soakJoins = _soakGifts = _soakNoise = 0d;
+        }
+
+        public void StopSoak() => _soak = null;
+
+        /// <summary>
+        /// Spreads <paramref name="gifts"/> single gifts from new viewers (spectators) evenly over <paramref name="seconds"/>,
+        /// mostly cheap with the odd Large one. Replaces any gift burst still running.
+        /// </summary>
+        public void StartGiftBurst(int gifts, float seconds)
+        {
+            if (gifts < 0) throw new ArgumentOutOfRangeException(nameof(gifts));
+            if (seconds <= 0f) throw new ArgumentOutOfRangeException(nameof(seconds));
+            _giftBurst.Start(gifts, seconds);
+        }
 
         public Viewer CreateViewer()
         {
@@ -151,9 +233,7 @@ namespace MarbleRush.Integrations
         {
             if (joins < 0) throw new ArgumentOutOfRangeException(nameof(joins));
             if (seconds <= 0f) throw new ArgumentOutOfRangeException(nameof(seconds));
-            _burstJoinsLeft = joins;
-            _burstSecondsLeft = seconds;
-            _burstCarry = 0d;
+            _joinBurst.Start(joins, seconds);
         }
 
         public void Tick(float deltaSeconds)
@@ -162,17 +242,59 @@ namespace MarbleRush.Integrations
                 return;
 
             TickStreaks(deltaSeconds);
-            if (_burstJoinsLeft == 0)
-                return;
+            JoinNewViewers(_joinBurst.Take(deltaSeconds));
 
-            float step = Math.Min(deltaSeconds, _burstSecondsLeft);
-            _burstCarry += _burstJoinsLeft * (double)step / _burstSecondsLeft;
-            _burstSecondsLeft -= step;
+            int gifts = _giftBurst.Take(deltaSeconds);
+            for (int i = 0; i < gifts; i++)
+                SendSingleGift(CreateViewer(), RandomSingleGift());
 
-            int due = _burstSecondsLeft <= 0f ? _burstJoinsLeft : Math.Min(_burstJoinsLeft, (int)_burstCarry);
-            _burstCarry -= due;
-            _burstJoinsLeft -= due;
-            JoinNewViewers(due);
+            if (_soak.HasValue)
+                TickSoak(_soak.Value, deltaSeconds);
+        }
+
+        void TickSoak(SoakRates rates, float deltaSeconds)
+        {
+            for (int i = Due(ref _soakJoins, rates.JoinsPerSecond, deltaSeconds); i > 0; i--)
+                SendJoin(SoakViewer(rates));
+
+            for (int i = Due(ref _soakNoise, rates.NoisePerSecond, deltaSeconds); i > 0; i--)
+                SendChat(SoakViewer(rates), NoiseMessages[_random.Next(NoiseMessages.Length)]);
+
+            for (int i = Due(ref _soakGifts, rates.GiftsPerSecond, deltaSeconds); i > 0; i--)
+            {
+                Viewer viewer = SoakViewer(rates);
+                if (_random.NextDouble() < 0.3)
+                    StartGiftStreak(viewer, SimulatedGift.Rose, _random.Next(3, 16), 2f);
+                else
+                    SendSingleGift(viewer, RandomSingleGift());
+            }
+        }
+
+        static int Due(ref double carry, float perSecond, float deltaSeconds)
+        {
+            carry += perSecond * deltaSeconds;
+            int due = (int)carry;
+            carry -= due;
+            return due;
+        }
+
+        /// <summary>A regular viewer: new ones until the pool is full, then the same people again.</summary>
+        Viewer SoakViewer(SoakRates rates)
+        {
+            if (_soakViewers.Count < rates.ViewerPool)
+            {
+                Viewer viewer = CreateViewer();
+                _soakViewers.Add(viewer);
+                return viewer;
+            }
+            return _soakViewers[_random.Next(_soakViewers.Count)];
+        }
+
+        /// <summary>Mostly roses, some hearts, rarely a Large crown.</summary>
+        SimulatedGift RandomSingleGift()
+        {
+            double roll = _random.NextDouble();
+            return roll < 0.03 ? SimulatedGift.Crown : roll < 0.3 ? SimulatedGift.Heart : SimulatedGift.Rose;
         }
 
         void TickStreaks(float deltaSeconds)

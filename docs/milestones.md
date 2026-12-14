@@ -98,5 +98,18 @@ These imply two pieces of work:
 - Timed load scripts in the Simulator (M1 for joins, M4 for gifts).
 - Marbles reused across races rather than recreated each race (object pooling), planned for M2.
 
+**How to run each check** (Simulator active, F2 debug panel open for the figures):
+
+| Criterion | How |
+|---|---|
+| Soak | Press **S** to start steady traffic (about 0.4 joins/s, 0.15 gifts/s and chat, from 400 regular viewers). Leave it for 3 h. Every 5 min, `Player.log` gets a `[Performance]` line with uptime, race number, FPS (lowest in that interval), managed memory and its change since start. Pass: races keep advancing, and managed memory levels off instead of climbing line after line. |
+| Performance | Run a release build next to OBS or TikTok LIVE Studio at 1080×1920, press **3** (+50 joins), and send gifts with **G/H/J**. Read `fps` and `lowest` in the debug panel. |
+| Join burst | Press **4** (200 joins in 1 s) during a Lobby. The panel shows 30 seated, 170 pending, and the FPS. `AcceptanceTests` checks the counts. |
+| Gift burst | Press **Shift+K** (100 gifts in 5 s). Never more than 3 banners plus "+N". `AcceptanceTests` checks the limit. |
+| Disconnect | With TikFinity active, kill TikFinity (or `drop` in `tools/fake-tikfinity.py`) mid-race, then restart it. The title shows DISCONNECTED, then `LIVE ✓` within 10 s (retry every 5 s). |
+| Fairness | `MarbleFairnessTests` in the Unity Test Runner. |
+| Turkish | Look at the Lobby, Results and F1 text. `JoinCommandTests` covers `KATIL`, `katil` and `!Katıl`. |
+| Live test | One real 30-minute stream following `docs/streamer-guide.md`. |
+
 ## After the MVP
 Track rotation, the fairness check tool, Spout output, emoji in labels, gift-specific effects, and the backend (separate repos).
