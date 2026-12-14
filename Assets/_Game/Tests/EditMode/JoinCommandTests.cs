@@ -12,6 +12,7 @@ namespace MarbleRush.Tests.EditMode
         [TestCase("katil")]
         [TestCase("KATİL")]
         [TestCase("!katıl")]
+        [TestCase("!Katıl")] // Named in the MVP acceptance criteria.
         [TestCase("!KATIL")]
         [TestCase("  katıl  ")]
         [TestCase("\tkatıl\n")]

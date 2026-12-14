@@ -89,10 +89,21 @@ namespace MarbleRush.Bootstrap
             CreatePresentation(roster, director, leaderboard);
 
             gameObject.AddComponent<SimulatorHotkeys>().Bind(_simulator, () => PickRacer(roster), () => _events.Active == _simulator);
-            gameObject.AddComponent<RaceDebugPanel>().Bind(_cycle, roster, director, _gifts, SimulatorHotkeys.Legend);
+            var performance = gameObject.AddComponent<PerformanceReport>();
+            performance.Bind(_cycle);
+            gameObject.AddComponent<RaceDebugPanel>().Bind(_cycle, roster, director, _gifts, performance, SourceStatus, SimulatorHotkeys.Legend);
 
             _cycle.PhaseChanged += _ => UpdateWindowTitle();
             _cycle.Start();
+        }
+
+        /// <summary>For the debug panel: which source is active and what the Simulator is doing.</summary>
+        string SourceStatus()
+        {
+            if (_events.Active != _simulator)
+                return $"Source: TikFinity ({_tikFinity.Status})";
+            string soak = _simulator.IsSoaking ? "   SOAK RUNNING" : "";
+            return $"Source: Simulator{soak}   bursts: {_simulator.BurstJoinsRemaining} joins, {_simulator.BurstGiftsRemaining} gifts";
         }
 
         TikFinitySource CreateTikFinitySource()
