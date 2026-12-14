@@ -108,11 +108,15 @@ A chat message counts as the **Join Command** when, after normalizing, the whole
 ## 8. Live event intake
 
 - Game logic reacts only to the game's own **Live Events** (`ChatReceived`, `GiftReceived`, …). It never reads TikFinity's message format directly.
-- An **Event Source** produces Live Events. The active source is chosen in a settings asset.
-  - **Simulator** (built first, in milestone 1): a development panel or hotkeys that generate fake joins and gifts. It includes load bursts, e.g. 100 joins in one second.
-  - **TikFinity source** (a later milestone): connects to TikFinity's local WebSocket on the same PC and translates its messages into Live Events.
-- **Disconnects:** the TikFinity source reconnects automatically (every 5 s by default), and the Race Cycle keeps running. A "LIVE disconnected" indicator is shown to the streamer only, never in the stream layout.
-- **Open item:** TikFinity's WebSocket URL, port and message format are not published. Before the TikFinity milestone, the developer captures them from the running desktop app, along with sample messages.
+- An **Event Source** produces Live Events. The active source is chosen in the F1 panel (§12) and changes at the next Lobby. The `GameSettings` asset sets the first-run choice: TikFinity in a release.
+  - **Simulator** (built first, in milestone 1): hotkeys that generate fake joins and gifts. It includes load bursts, e.g. 100 joins in one second. Its hotkeys do nothing while TikFinity is the active source, so a stray key press on a real stream can never fake a join.
+  - **TikFinity source:** connects to TikFinity's local WebSocket on the same PC (`ws://localhost:21213/` by default, set in `GameSettings`) and translates its messages into Live Events.
+- **Disconnects:** the TikFinity source reconnects automatically (every 5 s by default), and the Race Cycle keeps running. The status (`LIVE ✓`, `TikFinity connecting…`, `⚠ TikFinity DISCONNECTED`) is shown in the window title only, never in the stream layout.
+- **TikFinity's format.** TikFinity does not publish a schema. It forwards TikTok-Live-Connector events as `{"event": ..., "data": {...}}`. The game reads:
+  - `chat`: `userId`, `uniqueId` (the @username), `nickname`, `comment`;
+  - `gift`: the same sender fields plus `giftId`, `giftName`, `diamondCount` (coins per gift), `repeatCount` (running total of the streak), `repeatEnd` and `giftType`. Only `giftType` 1 gifts can streak; any other gift is complete in one message.
+  - Numbers and strings are accepted interchangeably. `userId` keeps all 19 digits, since a double would round it and merge viewers. When `userId` is missing, the @username stands in. Every other event is ignored.
+- **Checking the format:** with *Capture TikFinity Messages* on in `GameSettings`, every raw message is appended to `tikfinity-capture.log` in the app data folder (max 2 MB). The file holds viewer names and ids, so it is off by default and stays off on real streams. `tools/fake-tikfinity.py` imitates TikFinity locally for testing without a stream.
 
 ## 9. Gifts (cosmetic only)
 

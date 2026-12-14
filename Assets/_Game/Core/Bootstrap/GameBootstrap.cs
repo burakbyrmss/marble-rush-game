@@ -37,6 +37,8 @@ namespace MarbleRush.Bootstrap
         [SerializeField] int targetFrameRate = 60;
 
         Simulator _simulator;
+        TikFinitySource _tikFinity;
+        LiveEventSwitch _events;
         RaceCycle _cycle;
         JoinCommandHandler _joinCommands;
         GiftRouter _gifts;
@@ -66,23 +68,84 @@ namespace MarbleRush.Bootstrap
             _settings.Edited += ApplyAudio;
             ApplyAudio(_settings.Draft);
 
-            // The Simulator is the only Event Source until TikFinity arrives in M6.
+            // Both Event Sources exist; the switch forwards only the active one (§8). Game logic never sees which.
             _simulator = new Simulator();
-            _joinCommands = new JoinCommandHandler(_simulator, roster);
-            _gifts = new GiftRouter(_simulator, roster, _cycle,
+            _tikFinity = CreateTikFinitySource();
+            _events = new LiveEventSwitch(_simulator, _tikFinity);
+            _joinCommands = new JoinCommandHandler(_events, roster);
+            _gifts = new GiftRouter(_events, roster, _cycle,
                 new GiftTierRules(settings.GiftMediumFromCoins, settings.GiftLargeFromCoins), _settings.Current.GiftJoin);
-            _settings.Applied += applied => _gifts.GiftJoinEnabled = applied.GiftJoin;
+            _settings.Applied += applied =>
+            {
+                _gifts.GiftJoinEnabled = applied.GiftJoin;
+                ActivateEventSource(applied.EventSource);
+            };
+            _tikFinity.StatusChanged += OnTikFinityStatus;
+            ActivateEventSource(_settings.Current.EventSource);
 
             var leaderboard = new Leaderboard(new JsonFileLeaderboardStore(Path.Combine(Application.persistentDataPath, "leaderboard.json")));
 
             RaceDirector director = CreateRaceDirector(roster);
             CreatePresentation(roster, director, leaderboard);
 
-            gameObject.AddComponent<SimulatorHotkeys>().Bind(_simulator, () => PickRacer(roster));
+            gameObject.AddComponent<SimulatorHotkeys>().Bind(_simulator, () => PickRacer(roster), () => _events.Active == _simulator);
             gameObject.AddComponent<RaceDebugPanel>().Bind(_cycle, roster, director, _gifts, SimulatorHotkeys.Legend);
 
-            _cycle.PhaseChanged += phase => WindowTitle.Set($"Marble Rush · Simulator · Race {_cycle.RaceNumber} · {phase}");
+            _cycle.PhaseChanged += _ => UpdateWindowTitle();
             _cycle.Start();
+        }
+
+        TikFinitySource CreateTikFinitySource()
+        {
+            if (!Uri.TryCreate(settings.TikFinityUrl, UriKind.Absolute, out Uri url))
+            {
+                Debug.LogError($"[Bootstrap] GameSettings has an invalid TikFinity URL '{settings.TikFinityUrl}'; using ws://localhost:21213/.", this);
+                url = new Uri("ws://localhost:21213/");
+            }
+            string capture = settings.CaptureTikFinityMessages
+                ? Path.Combine(Application.persistentDataPath, "tikfinity-capture.log")
+                : null;
+            if (capture != null)
+                Debug.Log($"[TikFinity] Capturing raw messages to {capture}");
+            return new TikFinitySource(url, settings.ReconnectSeconds, capture);
+        }
+
+        /// <summary>Called at startup and when a new Lobby applies a changed setting.</summary>
+        void ActivateEventSource(EventSourceKind kind)
+        {
+            if (kind == EventSourceKind.TikFinity)
+            {
+                _events.Activate(_tikFinity);
+                _tikFinity.Start();
+            }
+            else
+            {
+                _events.Activate(_simulator);
+                _tikFinity.Stop();
+            }
+            UpdateWindowTitle();
+        }
+
+        void OnTikFinityStatus(ConnectionStatus status)
+        {
+            Debug.Log($"[TikFinity] {status} ({_tikFinity.Url})");
+            UpdateWindowTitle();
+        }
+
+        /// <summary>Streamer-only status lives in the title bar, which window capture does not record (§12).</summary>
+        void UpdateWindowTitle()
+        {
+            string source;
+            if (_events.Active == _simulator)
+                source = "Simulator";
+            else
+                switch (_tikFinity.Status)
+                {
+                    case ConnectionStatus.Connected: source = "LIVE ✓"; break;
+                    case ConnectionStatus.Disconnected: source = "⚠ TikFinity DISCONNECTED"; break;
+                    default: source = "TikFinity connecting…"; break;
+                }
+            WindowTitle.Set($"Marble Rush · {source} · Race {_cycle.RaceNumber} · {_cycle.Phase}");
         }
 
         /// <summary>Master volume and mute apply at once (requirements §12b); they never disturb a race.</summary>
@@ -157,6 +220,7 @@ namespace MarbleRush.Bootstrap
         {
             float deltaSeconds = Time.deltaTime;
             _simulator.Tick(deltaSeconds);
+            _tikFinity.Tick();
             _gifts.Tick(deltaSeconds);
             _cycle.Tick(deltaSeconds);
         }
@@ -166,6 +230,8 @@ namespace MarbleRush.Bootstrap
             _joinCommands?.Dispose();
             _gifts?.Dispose();
             _settings?.Dispose();
+            _tikFinity?.Dispose(); // Stops the background connection when Play mode ends.
+            _events?.Dispose();
         }
     }
 }

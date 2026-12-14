@@ -3,6 +3,13 @@ using UnityEngine;
 
 namespace MarbleRush.Core.Configuration
 {
+    /// <summary>Where Live Events come from (requirements §8).</summary>
+    public enum EventSourceKind
+    {
+        Simulator = 0,
+        TikFinity = 1,
+    }
+
     /// <summary>
     /// The settings the streamer changes in the F1 panel (requirements §12, §12b), saved to a local file.
     /// <see cref="GameSettings"/> only supplies their first-run defaults. Public fields so JsonUtility can save them.
@@ -23,6 +30,7 @@ namespace MarbleRush.Core.Configuration
         public bool GiftJoin;
         public float MasterVolume = 1f;
         public bool Muted;
+        public EventSourceKind EventSource = EventSourceKind.Simulator;
 
         /// <summary>An allowed range of a numeric setting and the step the panel's −/+ buttons move by.</summary>
         public readonly struct Range
@@ -54,6 +62,7 @@ namespace MarbleRush.Core.Configuration
                 RaceTimeLimitSeconds = defaults.RaceTimeLimitSeconds,
                 ResultsSeconds = defaults.ResultsSeconds,
                 GiftJoin = defaults.GiftJoin,
+                EventSource = defaults.EventSource,
             };
             settings.Clamp();
             return settings;
@@ -67,6 +76,8 @@ namespace MarbleRush.Core.Configuration
             RaceTimeLimitSeconds = RaceLimitRange.Clamp(RaceTimeLimitSeconds);
             ResultsSeconds = ResultsRange.Clamp(ResultsSeconds);
             MasterVolume = VolumeRange.Clamp(MasterVolume);
+            if (!Enum.IsDefined(typeof(EventSourceKind), EventSource))
+                EventSource = EventSourceKind.Simulator;
         }
 
         public StreamerSettings Clone() => (StreamerSettings)MemberwiseClone();
@@ -78,6 +89,6 @@ namespace MarbleRush.Core.Configuration
         public bool CycleSettingsDifferFrom(StreamerSettings other) =>
             LobbySeconds != other.LobbySeconds || CountdownSeconds != other.CountdownSeconds
             || RaceTimeLimitSeconds != other.RaceTimeLimitSeconds || ResultsSeconds != other.ResultsSeconds
-            || GiftJoin != other.GiftJoin;
+            || GiftJoin != other.GiftJoin || EventSource != other.EventSource;
     }
 }

@@ -94,6 +94,9 @@ namespace MarbleRush.Presentation
         public const string SettingsResetConfirm = "settings.resetConfirm";
         public const string SettingsResetDone = "settings.resetDone";
         public const string SettingsClose = "settings.close";
+        public const string SettingsEventSource = "settings.eventSource";
+        public const string SettingsSourceSimulator = "settings.sourceSimulator";
+        public const string SettingsSourceTikFinity = "settings.sourceTikFinity";
 
         public static readonly string[] All =
         {
@@ -103,7 +106,7 @@ namespace MarbleRush.Presentation
             LeaderboardTitle, LeaderboardLine, SettingsTitle, SettingsNote, SettingsPending, SettingsLobby,
             SettingsCountdown, SettingsRaceLimit, SettingsResults, SettingsSeconds, SettingsGiftJoin, SettingsOn,
             SettingsOff, SettingsVolume, SettingsPercent, SettingsSound, SettingsLeaderboard, SettingsReset,
-            SettingsResetConfirm, SettingsResetDone, SettingsClose,
+            SettingsResetConfirm, SettingsResetDone, SettingsClose, SettingsEventSource, SettingsSourceSimulator, SettingsSourceTikFinity,
         };
     }
 }

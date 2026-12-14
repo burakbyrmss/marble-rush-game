@@ -27,6 +27,17 @@ namespace MarbleRush.Core.Configuration
         [Tooltip("Most Nudges one marble gets in one race.")]
         [SerializeField, Min(0)] int maxNudges = 3;
 
+        [Header("Live events (requirements §8)")]
+        [Tooltip("Event Source on first run. The streamer changes it in the F1 panel.")]
+        [SerializeField] EventSourceKind eventSource = EventSourceKind.TikFinity;
+        [Tooltip("TikFinity's local WebSocket.")]
+        [SerializeField] string tikFinityUrl = "ws://localhost:21213/";
+        [Tooltip("Seconds between reconnect attempts after TikFinity drops.")]
+        [SerializeField, Min(0.5f)] float reconnectSeconds = 5f;
+        [Tooltip("Append every raw TikFinity message to tikfinity-capture.log in the app data folder (max 2 MB). " +
+                 "For checking TikFinity's format; the file holds viewer names and ids, so leave it off on real streams.")]
+        [SerializeField] bool captureTikFinityMessages;
+
         [Header("Gifts (cosmetic only)")]
         [Tooltip("\"Gifts also count as joins\" (requirements §10). Off by default.")]
         [SerializeField] bool giftJoin;
@@ -48,6 +59,10 @@ namespace MarbleRush.Core.Configuration
         public float StuckSeconds => stuckSeconds;
         public int MaxNudges => maxNudges;
         public bool GiftJoin => giftJoin;
+        public EventSourceKind EventSource => eventSource;
+        public string TikFinityUrl => tikFinityUrl;
+        public float ReconnectSeconds => reconnectSeconds;
+        public bool CaptureTikFinityMessages => captureTikFinityMessages;
         public int GiftMediumFromCoins => giftMediumFromCoins;
         public int GiftLargeFromCoins => Mathf.Max(giftLargeFromCoins, giftMediumFromCoins + 1);
         public int MaxGiftBanners => maxGiftBanners;

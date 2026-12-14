@@ -13,7 +13,7 @@ namespace MarbleRush.Presentation
     /// <summary>
     /// Developer overlay: phase, timer, seats, Pending Joins, recent join outcomes, race progress and results.
     /// Drawn with IMGUI, which needs no scene setup. Developer tooling only: English, not in the string table.
-    /// F2 shows or hides it; F ends the Race phase early.
+    /// F2 shows or hides it; while it is open, F ends the Race phase early.
     /// </summary>
     public sealed class RaceDebugPanel : MonoBehaviour
     {
@@ -66,7 +66,7 @@ namespace MarbleRush.Presentation
                 return;
 
             if (keyboard.f2Key.wasPressedThisFrame) _visible = !_visible;
-            if (keyboard.fKey.wasPressedThisFrame) _cycle.FinishRace();
+            if (_visible && keyboard.fKey.wasPressedThisFrame) _cycle.FinishRace(); // Only with the panel open: never by accident on stream.
         }
 
         void OnGUI()
