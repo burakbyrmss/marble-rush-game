@@ -54,3 +54,6 @@ settings.reset = Sıfırla
 settings.resetConfirm = Emin misin?
 settings.resetDone = Sıfırlandı
 settings.close = Kapatmak için F1
+settings.eventSource = Canlı yayın verisi
+settings.sourceSimulator = Simülatör
+settings.sourceTikFinity = TikFinity

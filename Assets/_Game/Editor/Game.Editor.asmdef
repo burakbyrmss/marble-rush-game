@@ -5,6 +5,7 @@
         "Game.Bootstrap",
         "Game.Presentation",
         "Game.Features",
+        "Game.Core",
         "Game.Shared",
         "Unity.TextMeshPro",
         "UnityEngine.UI",

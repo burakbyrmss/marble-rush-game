@@ -5,7 +5,10 @@ using UnityEngine.InputSystem;
 
 namespace MarbleRush.Integrations
 {
-    /// <summary>Development hotkeys that drive the Simulator. Created by the Composition Root.</summary>
+    /// <summary>
+    /// Development hotkeys that drive the Simulator. Created by the Composition Root. They do nothing while another
+    /// Event Source is active, so a stray key press on a real stream can never fake joins or gifts.
+    /// </summary>
     public sealed class SimulatorHotkeys : MonoBehaviour
     {
         public const string Legend =
@@ -25,18 +28,21 @@ namespace MarbleRush.Integrations
 
         Simulator _simulator;
         Func<Viewer> _pickRacer;
+        Func<bool> _isActive;
 
         /// <param name="pickRacer">Returns a Player of the current race, or null when there is none.</param>
-        public void Bind(Simulator simulator, Func<Viewer> pickRacer)
+        /// <param name="isActive">True while the Simulator is the active Event Source.</param>
+        public void Bind(Simulator simulator, Func<Viewer> pickRacer, Func<bool> isActive)
         {
             _simulator = simulator;
             _pickRacer = pickRacer;
+            _isActive = isActive;
         }
 
         void Update()
         {
             Keyboard keyboard = Keyboard.current;
-            if (_simulator == null || keyboard == null)
+            if (_simulator == null || keyboard == null || (_isActive != null && !_isActive()))
                 return;
 
             if (keyboard.digit1Key.wasPressedThisFrame) _simulator.JoinNewViewers(1);

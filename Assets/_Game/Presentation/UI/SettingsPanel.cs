@@ -101,6 +101,7 @@ namespace MarbleRush.Presentation
                 Seconds, (d, c) => d.RaceTimeLimitSeconds != c.RaceTimeLimitSeconds);
             AddStepper(row++, TextKeys.SettingsResults, StreamerSettings.ResultsRange, s => s.ResultsSeconds, (s, v) => s.ResultsSeconds = v,
                 Seconds, (d, c) => d.ResultsSeconds != c.ResultsSeconds);
+            AddEventSourceRow(row++);
             AddToggle(row++, TextKeys.SettingsGiftJoin, s => s.GiftJoin, (s, v) => s.GiftJoin = v, (d, c) => d.GiftJoin != c.GiftJoin);
             AddStepper(row++, TextKeys.SettingsVolume, StreamerSettings.VolumeRange, s => s.MasterVolume, (s, v) => s.MasterVolume = v,
                 v => _strings.Format(TextKeys.SettingsPercent, Mathf.RoundToInt(v * 100f)), null);
@@ -117,7 +118,7 @@ namespace MarbleRush.Presentation
         /// <summary>The vertical band of a row, in the panel's normalized coordinates.</summary>
         static (float bottom, float top) RowBand(int row)
         {
-            const float firstTop = 0.84f, height = 0.088f, gap = 0.012f;
+            const float firstTop = 0.84f, height = 0.078f, gap = 0.01f;
             float top = firstTop - row * (height + gap);
             return (top - height, top);
         }
@@ -155,6 +156,21 @@ namespace MarbleRush.Presentation
                 Text = text,
                 Format = s => _strings.Get(get(s) ? TextKeys.SettingsOn : TextKeys.SettingsOff),
                 IsPending = isPending,
+            });
+        }
+
+        /// <summary>Simulator or TikFinity (§8). Takes effect at the next Lobby like the other cycle settings.</summary>
+        void AddEventSourceRow(int row)
+        {
+            Label(row, TextKeys.SettingsEventSource);
+            (float bottom, float top) = RowBand(row);
+            TextMeshProUGUI text = AddButton(new Vector2(0.52f, bottom), new Vector2(0.94f, top), string.Empty, ButtonColor,
+                () => _settings.Edit(s => s.EventSource = s.EventSource == EventSourceKind.TikFinity ? EventSourceKind.Simulator : EventSourceKind.TikFinity));
+            _rows.Add(new ValueRow
+            {
+                Text = text,
+                Format = s => _strings.Get(s.EventSource == EventSourceKind.TikFinity ? TextKeys.SettingsSourceTikFinity : TextKeys.SettingsSourceSimulator),
+                IsPending = (d, c) => d.EventSource != c.EventSource,
             });
         }
 

@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cebc2a15c85e4394a99662abfc0aa675, type: 3}
   m_Name: GameSettings
   m_EditorClassIdentifier: Game.Core::MarbleRush.Core.Configuration.GameSettings
-  lobbySeconds: 15
+  lobbySeconds: 60
   countdownSeconds: 5
   raceTimeLimitSeconds: 90
   resultsSeconds: 12
